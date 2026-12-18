@@ -1678,7 +1678,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="workId">ID del Proceso / Licitación *</label>
+                        <label for="workId">ID del Proceso *</label>
                         <input type="text" id="workId" required placeholder="Ej: 1234-56-LE26 o ID-01">
                     </div>
 
@@ -1697,16 +1697,7 @@
 
                     <div class="form-group">
                         <label for="workType">Tipo de Proceso *</label>
-                        <select id="workType" required>
-                            <option value="LE">LE</option>
-                            <option value="LP">LP</option>
-                            <option value="LR">LR</option>
-                            <option value="LS">LS</option>
-                            <option value="Compra Ágil">Compra Ágil</option>
-                            <option value="Trato Directo">Trato Directo</option>
-                            <option value="Convenio Marco">Convenio Marco</option>
-                            <option value="Ejecución Directa / Otro">Ejecución Directa / Otro</option>
-                        </select>
+                        <input type="text" id="workType" required placeholder="Ej: LE, LP, Compra Ágil, Trato Directo...">
                     </div>
 
                     <div class="form-group full-width">
@@ -2343,12 +2334,7 @@
         }
 
         function normalizeWorkType(rawVal) {
-            const val = String(rawVal || '').trim();
-            if (/^LE\b/i.test(val)) return 'LE';
-            if (/^LP\b/i.test(val)) return 'LP';
-            if (/^LR\b/i.test(val)) return 'LR';
-            if (/^LS\b/i.test(val)) return 'LS';
-            return val || 'LE';
+            return String(rawVal || '').trim();
         }
 
         function loadPresenters() {
@@ -3135,6 +3121,7 @@
             document.getElementById('createImagesGroup').style.display = 'block';
             document.getElementById('workImages').required = true;
             document.getElementById('workForm').reset();
+            document.getElementById('workType').value = '';
             document.getElementById('workPresenter').value = targetPresenter;
             document.getElementById('imagePreviewGrid').innerHTML = '';
             document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)';
