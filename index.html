@@ -1,0 +1,4053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRESENTACIÓN NORMALIZADA DE PROCESOS</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --board-dark: #14171c;
+            --board-charcoal: #222730;
+            --board-slate: #3a414d;
+            --text-main: #14171c;
+            --text-muted: #4b5563;
+            --accent: #1d242e;
+            --accent-hover: #0e1217;
+            --gold-bright: #d97736;
+            --gold-accent: #b85d1e;
+            --gold-dark: #6b3410;
+            --crimson: #9b1c2c;
+            --border-color: #d4dbe4;
+            --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+        }
+
+        @property --orbit-dist {
+            syntax: '<percentage>';
+            inherits: false;
+            initial-value: 0%;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--board-dark);
+            color: var(--text-main);
+            line-height: 1.45;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Encabezado */
+        header {
+            background: linear-gradient(135deg, #12151a 0%, #1f242d 55%, #15181e 100%);
+            border-bottom: 2px solid var(--gold-accent);
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        @keyframes titleBacklightPulse {
+            0%, 100% {
+                color: #f5d0b5;
+                text-shadow:
+                    0 0 8px rgba(217, 119, 54, 0.55),
+                    0 0 18px rgba(184, 93, 30, 0.35),
+                    0 2px 10px rgba(0, 0, 0, 0.75);
+            }
+            50% {
+                color: #ffffff;
+                text-shadow:
+                    0 0 14px rgba(243, 166, 115, 0.95),
+                    0 0 28px rgba(217, 119, 54, 0.75),
+                    0 0 46px rgba(184, 93, 30, 0.45),
+                    0 2px 12px rgba(0, 0, 0, 0.85);
+            }
+        }
+
+        .header-title h1 {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: #f5d0b5;
+            letter-spacing: 0.01em;
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            background: radial-gradient(ellipse at center, rgba(217, 119, 54, 0.16) 0%, transparent 72%);
+            animation: titleBacklightPulse 2.4s infinite ease-in-out;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .presenter-select {
+            padding: 0.45rem 0.7rem;
+            border: 1px solid rgba(217, 119, 54, 0.45);
+            border-radius: 6px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #f8fafc;
+            background-color: #252b35;
+            cursor: pointer;
+        }
+
+        .presenter-select:focus {
+            outline: none;
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(217, 119, 54, 0.25);
+        }
+
+        .counter-badge {
+            background: rgba(217, 119, 54, 0.14);
+            color: var(--gold-bright);
+            border: 1px solid rgba(217, 119, 54, 0.42);
+            padding: 0.32rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .timer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            padding: 0.32rem 0.72rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.2s ease;
+        }
+
+        .timer-badge.is-running {
+            background: rgba(217, 119, 54, 0.18);
+            color: #f3a673;
+            border-color: rgba(217, 119, 54, 0.85);
+            box-shadow: 0 0 12px rgba(217, 119, 54, 0.32);
+        }
+
+        .timer-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64748b;
+        }
+
+        .timer-badge.is-running .timer-status-dot {
+            background: #d97736;
+            box-shadow: 0 0 8px #f3a673;
+        }
+
+        /* Botones */
+        .btn {
+            padding: 0.48rem 0.9rem;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .btn-xs {
+            padding: 0.22rem 0.48rem;
+            font-size: 0.69rem;
+            border-radius: 4px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d97736 0%, #b85d1e 100%);
+            color: #12151a;
+            border: 1px solid #e08b4f;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e08b4f 0%, #d97736 100%);
+        }
+
+        .btn-primary:disabled {
+            background: #3a404a;
+            color: #9ca3af;
+            border-color: #4b5563;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background-color: rgba(255, 255, 255, 0.94);
+            color: var(--accent);
+            border: 1px solid rgba(217, 119, 54, 0.45);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background-color: #ffffff;
+            border-color: var(--gold-accent);
+        }
+
+        .btn-outline:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .btn-outline.is-active {
+            background-color: #f5d0b5;
+            color: #14171c;
+            border-color: var(--gold-accent);
+            box-shadow: inset 0 -2px 0 var(--gold-dark);
+        }
+
+        .btn-guide-trigger {
+            background: rgba(217, 119, 54, 0.16);
+            color: var(--gold-bright);
+            border: 1px solid rgba(217, 119, 54, 0.65);
+            box-shadow: 0 0 12px rgba(217, 119, 54, 0.25);
+        }
+
+        .btn-guide-trigger:hover {
+            background: rgba(217, 119, 54, 0.28);
+            box-shadow: 0 0 16px rgba(217, 119, 54, 0.45);
+        }
+
+        .btn-danger {
+            background-color: #ffffff;
+            color: var(--crimson);
+            border: 1px solid #f1b8bf;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: #fdf2f4;
+        }
+
+        .btn-danger:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* Tablero principal */
+        @keyframes boardBacklightPulse {
+            0%, 100% {
+                border-color: rgba(217, 119, 54, 0.48);
+                box-shadow:
+                    inset 0 0 28px rgba(217, 119, 54, 0.12),
+                    inset 0 0 0 1px rgba(243, 166, 115, 0.18),
+                    0 0 22px rgba(217, 119, 54, 0.22),
+                    0 10px 28px rgba(0, 0, 0, 0.42);
+            }
+            50% {
+                border-color: rgba(243, 166, 115, 0.88);
+                box-shadow:
+                    inset 0 0 48px rgba(217, 119, 54, 0.24),
+                    inset 0 0 0 1px rgba(243, 166, 115, 0.38),
+                    0 0 38px rgba(217, 119, 54, 0.45),
+                    0 0 64px rgba(184, 93, 30, 0.24),
+                    0 12px 32px rgba(0, 0, 0, 0.48);
+            }
+        }
+
+        @keyframes boardGlowOverlayPulse {
+            0%, 100% {
+                opacity: 0.42;
+            }
+            50% {
+                opacity: 0.85;
+            }
+        }
+
+        @keyframes orbitPerimeterTravel {
+            0% {
+                --orbit-dist: 0%;
+                offset-distance: 0%;
+            }
+            100% {
+                --orbit-dist: 100%;
+                offset-distance: 100%;
+            }
+        }
+
+        main {
+            position: relative;
+            isolation: isolate;
+            flex: 1;
+            width: calc(100% - 1.5rem);
+            max-width: 1760px;
+            margin: 0.85rem auto 1.25rem;
+            padding: 1.15rem 1.3rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(217, 119, 54, 0.5);
+            background-color: var(--board-dark);
+            background-image:
+                linear-gradient(
+                    180deg,
+                    rgba(14, 17, 22, 0.22) 0%,
+                    rgba(14, 17, 22, 0.36) 100%
+                ),
+                url('5447202.jpg');
+            background-size: cover, cover;
+            background-position: center center, center center;
+            background-repeat: no-repeat, no-repeat;
+            background-attachment: scroll, fixed;
+            animation: boardBacklightPulse 3.2s infinite ease-in-out;
+        }
+
+        main::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(243, 166, 115, 0.18) 0%, rgba(217, 119, 54, 0.08) 45%, transparent 75%),
+                linear-gradient(135deg, rgba(217, 119, 54, 0.08) 0%, transparent 45%, rgba(184, 93, 30, 0.1) 100%);
+            mix-blend-mode: screen;
+            animation: boardGlowOverlayPulse 3.2s infinite ease-in-out;
+        }
+
+        main > :not(.border-light-orbit) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .border-light-orbit {
+            position: absolute;
+            inset: 0;
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 3;
+            overflow: visible;
+        }
+
+        .border-light-dot,
+        .border-trail-segment {
+            position: absolute;
+            border-radius: 50%;
+            offset-path: inset(0px round 12px);
+            offset-rotate: auto;
+            animation: orbitPerimeterTravel 9s linear infinite;
+        }
+
+        .border-light-dot {
+            width: 16px;
+            height: 16px;
+            margin-left: -8px;
+            margin-top: -8px;
+            z-index: 5;
+            background: radial-gradient(circle, #ffffff 0%, #f3a673 42%, #d97736 72%, transparent 100%);
+            box-shadow:
+                0 0 12px 4px #f3a673,
+                0 0 24px 8px rgba(217, 119, 54, 0.85),
+                0 0 42px 12px rgba(184, 93, 30, 0.55);
+            animation-delay: 0s;
+        }
+
+        .border-trail-segment {
+            background: radial-gradient(circle, rgba(243, 166, 115, 0.95) 0%, rgba(217, 119, 54, 0.55) 55%, transparent 100%);
+        }
+
+        .trail-1 { width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; opacity: 0.78; box-shadow: 0 0 14px 4px rgba(217, 119, 54, 0.65); animation-delay: -0.09s; }
+        .trail-2 { width: 12px; height: 12px; margin-left: -6px; margin-top: -6px; opacity: 0.58; box-shadow: 0 0 12px 3px rgba(217, 119, 54, 0.5); animation-delay: -0.18s; }
+        .trail-3 { width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; opacity: 0.42; box-shadow: 0 0 10px 2px rgba(184, 93, 30, 0.4); animation-delay: -0.27s; }
+        .trail-4 { width: 8px; height: 8px; margin-left: -4px; margin-top: -4px; opacity: 0.26; box-shadow: 0 0 8px 2px rgba(184, 93, 30, 0.28); animation-delay: -0.36s; }
+        .trail-5 { width: 6px; height: 6px; margin-left: -3px; margin-top: -3px; opacity: 0.14; box-shadow: 0 0 6px 1px rgba(184, 93, 30, 0.18); animation-delay: -0.45s; }
+
+        /* Estado Vacío */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 1.25rem;
+            border: 1px solid rgba(217, 119, 54, 0.5);
+            outline: 2px dashed rgba(217, 119, 54, 0.35);
+            outline-offset: -8px;
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(6px);
+            border-radius: 12px;
+            max-width: 580px;
+            margin: 2.5rem auto;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+        }
+
+        .empty-state h2 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        /* Galería compacta y pilas por presentador */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.85rem;
+            align-items: start;
+        }
+
+        .presenter-stacks-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .presenter-stack-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .presenter-stack-group.is-unstacked {
+            grid-column: 1 / -1;
+            background: rgba(18, 22, 29, 0.72);
+            border: 1px solid rgba(217, 119, 54, 0.6);
+            border-radius: 10px;
+            padding: 0.85rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        .stack-deck-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(217, 119, 54, 0.55);
+            border-radius: 9px;
+            overflow: hidden;
+            box-shadow:
+                0 5px 0 -2px #e5e7eb,
+                0 6px 0 -1px rgba(217, 119, 54, 0.45),
+                0 10px 0 -4px #cbd5e1,
+                0 11px 0 -3px rgba(217, 119, 54, 0.35),
+                0 14px 24px rgba(0, 0, 0, 0.36);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stack-deck-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gold-bright);
+            box-shadow:
+                0 6px 0 -2px #f3f4f6,
+                0 7px 0 -1px rgba(217, 119, 54, 0.75),
+                0 12px 0 -4px #d1d5db,
+                0 13px 0 -3px rgba(217, 119, 54, 0.55),
+                0 18px 30px rgba(0, 0, 0, 0.44);
+        }
+
+        .stack-deck-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.6rem;
+            background: linear-gradient(to right, #171b22, #272e3a);
+            border-bottom: 1px solid rgba(217, 119, 54, 0.45);
+            color: #f5d0b5;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .stack-deck-cover {
+            position: relative;
+            width: 100%;
+            height: 138px;
+            background-color: #181c22;
+            overflow: hidden;
+        }
+
+        .stack-deck-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .stack-count-tag {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(14, 17, 22, 0.88);
+            color: var(--gold-bright);
+            border: 1px solid rgba(217, 119, 54, 0.65);
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .stack-deck-overlay {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 1.6rem 0.65rem 0.55rem;
+            background: linear-gradient(to top, rgba(12, 15, 20, 0.93) 0%, rgba(20, 24, 31, 0.68) 65%, transparent 100%);
+            color: #ffffff;
+        }
+
+        .stack-deck-presenter {
+            font-size: 0.92rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stack-deck-sub {
+            font-size: 0.72rem;
+            color: #f3c4a3;
+            margin-top: 0.12rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stack-deck-footer {
+            padding: 0.48rem 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.35rem;
+            background: #ffffff;
+        }
+
+        .unstacked-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+            background: linear-gradient(to right, #181c24, #252c38);
+            border: 1px solid rgba(217, 119, 54, 0.55);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            color: #f5d0b5;
+        }
+
+        .unstacked-banner-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .unstacked-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.85rem;
+            align-items: start;
+        }
+
+        .work-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid rgba(217, 119, 54, 0.38);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .work-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+            border-color: var(--gold-bright);
+        }
+
+        .work-card.dragging {
+            opacity: 0.55;
+            border-style: dashed;
+        }
+
+        .work-card.drag-over {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(217, 119, 54, 0.45);
+        }
+
+        .card-order-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.3rem 0.55rem;
+            background: linear-gradient(to right, #1b2028, #282f3a);
+            border-bottom: 1px solid rgba(217, 119, 54, 0.45);
+            font-size: 0.7rem;
+            color: #e5e7eb;
+            cursor: grab;
+        }
+
+        .card-order-bar:active {
+            cursor: grabbing;
+        }
+
+        .order-index {
+            font-weight: 700;
+            color: var(--gold-bright);
+        }
+
+        .order-btns {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .btn-order {
+            background: #323a47;
+            border: 1px solid rgba(217, 119, 54, 0.35);
+            color: #f8fafc;
+            border-radius: 3px;
+            padding: 0.08rem 0.38rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+
+        .btn-order:hover:not(:disabled) {
+            background: #434d5e;
+            border-color: var(--gold-bright);
+            color: var(--gold-bright);
+        }
+
+        .btn-order:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .card-image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 122px;
+            background-color: #181c22;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .card-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+
+        .work-card:hover .card-image-wrapper img {
+            transform: scale(1.03);
+        }
+
+        .photo-count-pill {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: rgba(18, 21, 26, 0.86);
+            border: 1px solid rgba(217, 119, 54, 0.45);
+            color: #ffffff;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.66rem;
+            font-weight: 600;
+        }
+
+        .fullscreen-hint {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            background: rgba(18, 21, 26, 0.85);
+            color: #ffffff;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .card-image-wrapper:hover .fullscreen-hint {
+            opacity: 1;
+        }
+
+        .work-card.collapsed .card-image-wrapper {
+            height: 148px;
+        }
+
+        .work-card.collapsed .thumbs-strip,
+        .work-card.collapsed .card-content,
+        .work-card.collapsed .fullscreen-hint {
+            display: none;
+        }
+
+        .collapsed-title-overlay {
+            display: none;
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 1.5rem 0.65rem 0.55rem;
+            background: linear-gradient(to top, rgba(12, 15, 20, 0.92) 0%, rgba(20, 24, 31, 0.68) 65%, transparent 100%);
+            color: #ffffff;
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.25;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+        }
+
+        .work-card.collapsed .collapsed-title-overlay {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .thumbs-strip {
+            display: flex;
+            gap: 4px;
+            padding: 0.35rem 0.6rem 0;
+            flex-wrap: wrap;
+        }
+
+        .thumb-item {
+            width: 28px;
+            height: 20px;
+            border-radius: 3px;
+            object-fit: cover;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: opacity 0.2s, border-color 0.2s;
+        }
+
+        .thumb-item:hover,
+        .thumb-item.active {
+            opacity: 1;
+            border-color: var(--gold-accent);
+        }
+
+        .card-content {
+            padding: 0.55rem 0.65rem 0.65rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.28rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .badge {
+            font-size: 0.63rem;
+            font-weight: 700;
+            padding: 0.14rem 0.42rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .badge-presenter {
+            background-color: #f9e1d0;
+            color: var(--gold-dark);
+            border: 1px solid rgba(184, 93, 30, 0.35);
+        }
+
+        .badge-id {
+            background-color: #222730;
+            color: #f8fafc;
+        }
+
+        .badge-role {
+            background-color: #fde8ec;
+            color: var(--crimson);
+        }
+
+        .badge-type {
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .card-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+            line-height: 1.25;
+        }
+
+        .card-events {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            white-space: pre-line;
+            flex-grow: 1;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.45rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        /* Tour guiado */
+        @keyframes backlightPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(217, 119, 54, 0.75),
+                    0 0 18px rgba(217, 119, 54, 0.42),
+                    0 0 42px rgba(184, 93, 30, 0.24),
+                    0 14px 34px rgba(0, 0, 0, 0.65);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 2px rgba(243, 166, 115, 0.98),
+                    0 0 28px rgba(217, 119, 54, 0.82),
+                    0 0 64px rgba(184, 93, 30, 0.48),
+                    0 18px 42px rgba(0, 0, 0, 0.75);
+            }
+        }
+
+        @keyframes targetRingPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 9999px rgba(8, 10, 14, 0.62),
+                    0 0 0 2px #e08b4f,
+                    0 0 16px rgba(217, 119, 54, 0.7);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 9999px rgba(8, 10, 14, 0.62),
+                    0 0 0 4px #f3a673,
+                    0 0 32px rgba(217, 119, 54, 1),
+                    0 0 54px rgba(184, 93, 30, 0.65);
+            }
+        }
+
+        @keyframes beaconDotPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 8px #e08b4f, 0 0 16px #b85d1e;
+            }
+            50% {
+                transform: scale(1.28);
+                box-shadow: 0 0 14px #f3a673, 0 0 26px #d97736;
+            }
+        }
+
+        .tour-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 1500;
+            pointer-events: none;
+            display: none;
+        }
+
+        .tour-layer.active {
+            display: block;
+        }
+
+        .tour-spotlight {
+            position: fixed;
+            border-radius: 9px;
+            pointer-events: none;
+            transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: targetRingPulse 2.1s infinite ease-in-out;
+        }
+
+        .tour-bubble {
+            position: fixed;
+            width: min(370px, calc(100vw - 24px));
+            background: radial-gradient(circle at top left, rgba(217, 119, 54, 0.16), transparent 65%),
+                        linear-gradient(155deg, #171b22 0%, #232934 60%, #151920 100%);
+            color: #f8fafc;
+            border: 1.5px solid #e08b4f;
+            border-radius: 14px;
+            padding: 1.05rem 1.15rem 1rem;
+            pointer-events: auto;
+            transition: top 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: backlightPulse 2.1s infinite ease-in-out;
+        }
+
+        .tour-bubble::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #1b2029;
+            border-left: 1.5px solid #e08b4f;
+            border-top: 1.5px solid #e08b4f;
+            transform: rotate(45deg);
+            left: var(--arrow-left, 28px);
+            box-shadow: -3px -3px 10px rgba(217, 119, 54, 0.35);
+        }
+
+        .tour-bubble[data-placement="bottom"]::before { top: -8px; }
+        .tour-bubble[data-placement="top"]::before { bottom: -8px; transform: rotate(225deg); }
+        .tour-bubble[data-placement="center"]::before { display: none; }
+
+        .tour-bubble-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .tour-step-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #f3a673;
+            background: rgba(217, 119, 54, 0.16);
+            border: 1px solid rgba(217, 119, 54, 0.55);
+            padding: 0.18rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .tour-beacon-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f3a673;
+            display: inline-block;
+            animation: beaconDotPulse 1.6s infinite ease-in-out;
+        }
+
+        .tour-close-x {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 1.25rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0.1rem 0.25rem;
+        }
+
+        .tour-close-x:hover { color: #f3a673; }
+
+        .tour-bubble-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.35rem;
+            text-shadow: 0 0 12px rgba(217, 119, 54, 0.35);
+        }
+
+        .tour-bubble-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+            margin-bottom: 0.9rem;
+        }
+
+        .tour-bubble-text strong { color: #f3a673; }
+
+        .tour-bubble-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-top: 1px solid rgba(217, 119, 54, 0.25);
+            padding-top: 0.7rem;
+        }
+
+        .tour-dots { display: flex; align-items: center; gap: 5px; }
+
+        .tour-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            transition: all 0.2s ease;
+        }
+
+        .tour-dot.active {
+            width: 18px;
+            border-radius: 999px;
+            background: #e08b4f;
+            box-shadow: 0 0 10px rgba(217, 119, 54, 0.9);
+        }
+
+        .tour-nav-actions { display: flex; align-items: center; gap: 0.4rem; }
+
+        .btn-tour-ghost {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.34rem 0.68rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-tour-ghost:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #e08b4f;
+        }
+
+        .btn-tour-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .btn-tour-next {
+            background: linear-gradient(135deg, #f3a673 0%, #d97736 55%, #b85d1e 100%);
+            color: #12151a;
+            border: 1px solid #f5d0b5;
+            padding: 0.36rem 0.82rem;
+            border-radius: 6px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(217, 119, 54, 0.55);
+        }
+
+        .btn-tour-next:hover { box-shadow: 0 0 20px rgba(217, 119, 54, 0.85); }
+
+        /* Modales */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 13, 18, 0.72);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 680px;
+            border-radius: 12px;
+            border-top: 4px solid var(--gold-accent);
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .timing-summary-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+            background: #f8fafc;
+        }
+
+        .timing-summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .timing-presenter-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+
+        .timing-total-pill {
+            font-weight: 700;
+            font-size: 0.82rem;
+            font-variant-numeric: tabular-nums;
+            background: #f9e1d0;
+            color: var(--gold-dark);
+            border: 1px solid rgba(184, 93, 30, 0.4);
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+        }
+
+        .timing-sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .timing-session-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.45rem;
+            background: #ffffff;
+            border-radius: 5px;
+            border: 1px solid #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .presenters-config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .presenter-slot-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group { margin-bottom: 1.15rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background: #ffffff;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold-dark);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .file-upload-box {
+            border: 2px dashed #9ca3af;
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .file-upload-box:hover { border-color: var(--gold-accent); }
+
+        .preview-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 0.9rem;
+            justify-content: center;
+        }
+
+        .preview-img {
+            width: 96px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Visor Pantalla Completa */
+        .fullscreen-viewer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .fullscreen-viewer.active { display: flex; }
+
+        .fs-image-stage {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .fullscreen-viewer img#fsImage {
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+            user-select: none;
+            transform-origin: center center;
+            transition: transform 0.14s ease-out;
+            will-change: transform;
+        }
+
+        .fullscreen-viewer img#fsImage.is-panning { transition: none; }
+
+        .fs-zoom-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: rgba(18, 21, 26, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 0.25rem 0.45rem;
+            border-radius: 6px;
+        }
+
+        .btn-zoom {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            min-width: 30px;
+            height: 28px;
+            padding: 0 0.45rem;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.18s;
+        }
+
+        .btn-zoom:hover:not(:disabled) { background: rgba(255, 255, 255, 0.34); }
+        .btn-zoom:disabled { opacity: 0.35; cursor: not-allowed; }
+
+        .fs-zoom-level {
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            min-width: 44px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .fs-overlay-ui {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: opacity 0.8s ease;
+            opacity: 1;
+        }
+
+        .fs-overlay-ui.faded {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .fs-overlay-ui.faded .fs-top-bar,
+        .fs-overlay-ui.faded .fs-nav-btn,
+        .fs-overlay-ui.faded .fs-bottom-caption {
+            pointer-events: none;
+        }
+
+        .fs-top-bar {
+            padding: 1.5rem 2rem;
+            background: linear-gradient(to bottom, rgba(14, 17, 22, 0.86), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            pointer-events: auto;
+        }
+
+        .fs-top-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-back-gallery {
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--accent);
+            border: 2px solid var(--gold-accent);
+            padding: 0.6rem 1.15rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: background 0.2s;
+        }
+
+        .btn-back-gallery:hover { background: #ffffff; }
+
+        .btn-fs-action {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 0.55rem 0.9rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-fs-action:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .btn-fs-danger {
+            background: rgba(155, 28, 44, 0.45);
+            color: #fed7d7;
+            border: 1px solid rgba(254, 178, 178, 0.65);
+            padding: 0.55rem 0.9rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-fs-danger:hover { background: rgba(155, 28, 44, 0.7); }
+
+        .fs-slide-counter {
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            background: rgba(18, 21, 26, 0.65);
+            border: 1px solid rgba(217, 119, 54, 0.6);
+            padding: 0.38rem 0.85rem;
+            border-radius: 20px;
+        }
+
+        .fs-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .fs-nav-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .fs-prev { left: 1.5rem; }
+        .fs-next { right: 1.5rem; }
+
+        .fs-bottom-caption {
+            padding: 2.5rem 3.5rem 2rem;
+            background: linear-gradient(to top, rgba(10, 13, 18, 0.94) 0%, rgba(18, 21, 26, 0.74) 70%, transparent 100%);
+            color: #ffffff;
+            pointer-events: auto;
+        }
+
+        .fs-caption-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .fs-thumbs-strip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.95rem;
+            padding: 0.35rem 0.15rem;
+            overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(217, 119, 54, 0.55) transparent;
+        }
+
+        .fs-thumbs-strip:empty { display: none; }
+
+        .fs-thumb-btn {
+            position: relative;
+            flex: 0 0 auto;
+            width: 68px;
+            height: 46px;
+            padding: 0;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.32);
+            background: #12151a;
+            cursor: pointer;
+            opacity: 0.72;
+            transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .fs-thumb-btn:hover {
+            opacity: 1;
+            transform: translateY(-2px);
+            border-color: rgba(217, 119, 54, 0.85);
+        }
+
+        .fs-thumb-btn.active {
+            opacity: 1;
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(217, 119, 54, 0.4), 0 4px 12px rgba(0, 0, 0, 0.55);
+            transform: translateY(-2px);
+        }
+
+        .fs-thumb-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            pointer-events: none;
+        }
+
+        .fs-thumb-num {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(12, 15, 20, 0.78);
+            padding: 0 4px;
+            border-radius: 3px;
+            line-height: 1.3;
+        }
+
+        .fs-badges {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .fs-badge {
+            background: rgba(217, 119, 54, 0.24);
+            border: 1px solid rgba(217, 119, 54, 0.65);
+            backdrop-filter: blur(4px);
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .fs-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.55rem;
+            line-height: 1.2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .fs-description {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #f1f5f9;
+            white-space: pre-line;
+            max-height: 26vh;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 1320px) {
+            .gallery-grid, .unstacked-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .presenter-stacks-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 820px) {
+            .gallery-grid, .unstacked-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .presenter-stacks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 560px) {
+            main {
+                width: calc(100% - 0.75rem);
+                margin: 0.5rem auto 1rem;
+                padding: 0.8rem 0.75rem 1.1rem;
+                border-radius: 10px;
+                background-attachment: scroll, scroll;
+            }
+            .form-grid, .presenters-config-grid { grid-template-columns: 1fr; }
+            .gallery-grid, .unstacked-cards-grid, .presenter-stacks-grid { grid-template-columns: 1fr; }
+            .fs-title { font-size: 1.4rem; }
+            .fs-description { font-size: 1rem; }
+            .fs-bottom-caption { padding: 1.75rem 1.25rem; }
+            .fs-thumb-btn { width: 54px; height: 38px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>PRESENTACIÓN NORMALIZADA DE PROCESOS</h1>
+        </div>
+        <div class="header-actions">
+            <select class="presenter-select" id="presenterSelect" title="Selecciona el presentador"></select>
+            <span class="timer-badge" id="timerBadge" title="Cronómetro automático de presentación por usuario">
+                <span class="timer-status-dot"></span>
+                <span id="timerText">Cronómetro: detenido</span>
+            </span>
+            <span class="counter-badge" id="workCounter">0 / 15 procesos</span>
+            <button class="btn btn-outline" id="openTimingsBtn" title="Ver registro de duración de presentaciones por usuario">Tiempos</button>
+            <button class="btn btn-outline" id="toggleCompactBtn" title="Recoger o expandir todas las tarjetas de procesos">Recoger tarjetas</button>
+            <button class="btn btn-guide-trigger" id="startTourBtn" title="Iniciar guía paso a paso con burbujas indicadoras">Guía</button>
+            <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de procesos en archivo .json">Exportar</button>
+            <button class="btn btn-outline" id="importJsonBtn" title="Cargar procesos desde un archivo .json">Importar</button>
+            <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 10 presentadores">Nombres</button>
+            <button class="btn btn-danger" id="clearAllWorksBtn" title="Borrar todas las presentaciones (esta acción no se puede deshacer)">Borrar todo</button>
+            <button class="btn btn-primary" id="openFormBtn">+ Cargar proceso</button>
+        </div>
+    </header>
+
+    <main id="boardMain">
+        <div class="border-light-orbit" id="borderLightOrbit" aria-hidden="true">
+            <span class="border-trail-segment trail-5"></span>
+            <span class="border-trail-segment trail-4"></span>
+            <span class="border-trail-segment trail-3"></span>
+            <span class="border-trail-segment trail-2"></span>
+            <span class="border-trail-segment trail-1"></span>
+            <span class="border-light-dot" id="borderLightDot"></span>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            <h2 id="emptyTitle">Seleccione su nombre</h2>
+            <p id="emptyDesc">Elige tu nombre en la barra superior para ver o cargar tus procesos (máximo 15 registros por presentador), o selecciona "Todos" para revisar el tablero completo.</p>
+            <button class="btn btn-primary" id="emptyActionBtn" onclick="openCreateModal()">+ Cargar primer proceso</button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </main>
+
+    <!-- Modal de Mensaje / Confirmación Personalizado -->
+    <div class="modal-overlay" id="appDialogModal" style="z-index: 2500;">
+        <div class="modal-box" style="max-width: 440px;">
+            <div class="modal-header">
+                <h2 id="appDialogTitle">Aviso</h2>
+                <button class="close-modal" id="appDialogCloseX">&times;</button>
+            </div>
+            <p id="appDialogMessage" style="font-size: 0.92rem; color: var(--text-main); white-space: pre-line; margin-bottom: 1.35rem;"></p>
+            <div style="display: flex; justify-content: flex-end; gap: 0.65rem;">
+                <button type="button" class="btn btn-outline" id="appDialogCancelBtn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="appDialogConfirmBtn">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Registro de Tiempos por Presentador -->
+    <div class="modal-overlay" id="timingsModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Registro de Tiempos de Presentación por Usuario</h2>
+                <button class="close-modal" onclick="closeTimingsModal()">&times;</button>
+            </div>
+            <div id="timingsContent"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 1.1rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-danger" onclick="clearPresentationTimings()">Borrar registro de tiempos</button>
+                <button type="button" class="btn btn-primary" onclick="closeTimingsModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Capa de Burbujas Indicadoras Paso a Paso -->
+    <div class="tour-layer" id="tourLayer" aria-live="polite">
+        <div class="tour-spotlight" id="tourSpotlight"></div>
+        <div class="tour-bubble" id="tourBubble" data-placement="bottom">
+            <div class="tour-bubble-header">
+                <span class="tour-step-pill">
+                    <span class="tour-beacon-dot"></span>
+                    <span id="tourStepLabel">Paso 1 de 7</span>
+                </span>
+                <button type="button" class="tour-close-x" onclick="endTour()" title="Cerrar guía">&times;</button>
+            </div>
+            <h3 class="tour-bubble-title" id="tourBubbleTitle"></h3>
+            <p class="tour-bubble-text" id="tourBubbleText"></p>
+            <div class="tour-bubble-footer">
+                <div class="tour-dots" id="tourDots"></div>
+                <div class="tour-nav-actions">
+                    <button type="button" class="btn-tour-ghost" id="tourPrevBtn" onclick="prevTourStep()">Anterior</button>
+                    <button type="button" class="btn-tour-next" id="tourNextBtn" onclick="nextTourStep()">Siguiente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Asignar / Editar Nombres de Presentadores -->
+    <div class="modal-overlay" id="namesModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Asignar Nombres a Presentadores (10 espacios)</h2>
+                <button class="close-modal" onclick="closeNamesModal()">&times;</button>
+            </div>
+            <form id="namesForm">
+                <div class="presenters-config-grid" id="presentersConfigGrid"></div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 0.75rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeNamesModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Nombres</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Inputs ocultos para imágenes y respaldo JSON -->
+    <input type="file" id="addMoreImagesInput" accept="image/*" multiple style="display:none">
+    <input type="file" id="replaceImageInput" accept="image/*" style="display:none">
+    <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none">
+
+    <!-- Modal Crear / Editar Proceso -->
+    <div class="modal-overlay" id="formModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="formModalTitle">Registrar Nuevo Proceso</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="workForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="workPresenter">Presentador *</label>
+                        <select id="workPresenter" required></select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workId">ID del Proceso / Licitación *</label>
+                        <input type="text" id="workId" required placeholder="Ej: 1234-56-LE26 o ID-01">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="workName">Nombre del Proceso *</label>
+                        <input type="text" id="workName" required placeholder="Ej: Reposición Cubierta Edificio Principal">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workRole">Área / Rol *</label>
+                        <select id="workRole" required>
+                            <option value="Gestión">Gestión</option>
+                            <option value="ITO">ITO (Inspección Técnica de Obra)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workType">Tipo de Proceso *</label>
+                        <select id="workType" required>
+                            <option value="LE">LE</option>
+                            <option value="LP">LP</option>
+                            <option value="LR">LR</option>
+                            <option value="LS">LS</option>
+                            <option value="Compra Ágil">Compra Ágil</option>
+                            <option value="Trato Directo">Trato Directo</option>
+                            <option value="Convenio Marco">Convenio Marco</option>
+                            <option value="Ejecución Directa / Otro">Ejecución Directa / Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="workEvents">Detalle de los acontecimientos del proceso *</label>
+                        <textarea id="workEvents" required placeholder="Describe hitos relevantes, estado de avance, observaciones técnicas o administrativas..."></textarea>
+                    </div>
+
+                    <div class="form-group full-width" id="createImagesGroup">
+                        <label>Fotografías del Proceso (puedes seleccionar varias) *</label>
+                        <div class="file-upload-box" onclick="document.getElementById('workImages').click()">
+                            <span id="fileLabelText">Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)</span>
+                            <input type="file" id="workImages" accept="image/*" multiple style="display:none">
+                            <div id="imagePreviewGrid" class="preview-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="submitFormBtn">Publicar en Tablero</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Visor Pantalla Completa -->
+    <div class="fullscreen-viewer" id="fullscreenViewer">
+        <div class="fs-image-stage" id="fsImageStage">
+            <img id="fsImage" src="" alt="Vista pantalla completa">
+        </div>
+
+        <div class="fs-overlay-ui" id="fsOverlayUI">
+            <div class="fs-top-bar">
+                <button class="btn-back-gallery" onclick="closeFullscreen()">
+                    &larr; Volver a la galería de procesos
+                </button>
+                <div class="fs-top-actions">
+                    <div class="fs-zoom-controls" title="Zoom de imagen (+ / - / rueda del mouse) y desplazamiento con flechas">
+                        <button type="button" class="btn-zoom" id="fsZoomOutBtn" onclick="changeFsZoom(-0.25)" title="Alejar (-)">&minus;</button>
+                        <span class="fs-zoom-level" id="fsZoomLevel" onclick="resetFsZoom()" title="Restablecer zoom (100%)">100%</span>
+                        <button type="button" class="btn-zoom" id="fsZoomInBtn" onclick="changeFsZoom(0.25)" title="Acercar (+)">+</button>
+                    </div>
+                    <button class="btn-fs-action" onclick="openEditModalByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id)">
+                        Editar texto
+                    </button>
+                    <button class="btn-fs-action" onclick="triggerReplaceImageByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id, currentPhotoIndex)">
+                        Reemplazar imagen
+                    </button>
+                    <button class="btn-fs-action" onclick="triggerAddImagesByWorkId(getFullscreenWorks()[currentFsVisibleIndex]?.id)">
+                        + Cargar más imágenes
+                    </button>
+                    <button class="btn-fs-danger" onclick="deleteCurrentFullscreenPhoto()">
+                        Eliminar
+                    </button>
+                    <span class="fs-slide-counter" id="fsCounter">Proceso 1/1 · Foto 1/1</span>
+                </div>
+            </div>
+
+            <button class="fs-nav-btn fs-prev" onclick="navigateFullscreen(-1)" title="Anterior (Flecha Izquierda)">&#10094;</button>
+            <button class="fs-nav-btn fs-next" onclick="navigateFullscreen(1)" title="Siguiente (Flecha Derecha)">&#10095;</button>
+
+            <div class="fs-bottom-caption">
+                <div class="fs-caption-inner">
+                    <h2 class="fs-title" id="fsTitle"></h2>
+                    <p class="fs-description" id="fsEvents"></p>
+                    <div class="fs-badges">
+                        <span class="fs-badge" id="fsBadgePresenter"></span>
+                        <span class="fs-badge" id="fsBadgeId"></span>
+                        <span class="fs-badge" id="fsBadgeRole"></span>
+                        <span class="fs-badge" id="fsBadgeType"></span>
+                    </div>
+                    <div class="fs-thumbs-strip" id="fsThumbsStrip" aria-label="Miniaturas del proceso"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MAX_WORKS_PER_PRESENTER = 15;
+        const DEFAULT_PRESENTERS = [
+            'Presentador 1',
+            'Presentador 2',
+            'Presentador 3',
+            'Presentador 4',
+            'Presentador 5',
+            'Presentador 6',
+            'Presentador 7',
+            'Presentador 8',
+            'Presentador 9',
+            'Presentador 10'
+        ];
+        const STORAGE_KEY = 'procesos_normalizados_v5';
+        const PRESENTERS_KEY = 'presentadores_normalizados_v2';
+        const TOUR_SEEN_KEY = 'tour_burbujas_normalizado_v1';
+        const COMPACT_CARDS_KEY = 'tarjetas_compactas_normalizadas_v1';
+        const TIMINGS_KEY = 'cronometro_presentaciones_v1';
+
+        const IDB_NAME = 'PresentacionesDB';
+        const IDB_VERSION = 1;
+        const IDB_STORE = 'images';
+
+        const FS_MIN_ZOOM = 1;
+        const FS_MAX_ZOOM = 4;
+        const FS_PAN_STEP = 65;
+
+        const TOUR_STEPS = [
+            {
+                targetId: 'presenterSelect',
+                title: '1. Selecciona tu nombre',
+                text: 'Elige tu nombre en este desplegable para ver o cargar tus procesos (hasta 15 por presentador) e iniciar automáticamente tu cronómetro, o selecciona <strong>Todos</strong> para ver las pilas por presentador.'
+            },
+            {
+                targetId: 'openNamesBtn',
+                title: '2. Personaliza los 10 presentadores',
+                text: 'Haz clic en <strong>Nombres</strong> si necesitas editar el nombre de alguno de los 10 presentadores.'
+            },
+            {
+                targetId: 'openFormBtn',
+                title: '3. Carga tus procesos e imágenes',
+                text: 'Pulsa <strong>+ Cargar proceso</strong> para registrar el ID, nombre, área/rol, tipo de proceso, acontecimientos y una o varias fotografías.'
+            },
+            {
+                targetId: 'boardMain',
+                title: '4. Apila, desapila y proyecta a pantalla completa',
+                text: 'En <strong>Todos</strong>, las tarjetas se muestran apiladas por presentador por defecto: haz clic en una pila para desapilarla (apilando las demás). También puedes reordenar y abrir a <strong>pantalla completa</strong>.'
+            },
+            {
+                targetId: 'toggleCompactBtn',
+                title: '5. Vista compacta de tarjetas',
+                text: 'Usa <strong>Recoger tarjetas</strong> para mostrar únicamente la fotografía y el nombre de cada proceso, o vuelve a expandirlas cuando lo necesites.'
+            },
+            {
+                targetId: 'exportJsonBtn',
+                title: '6. Exporta tu archivo para compartir',
+                text: 'Al terminar en tu PC, haz clic en <strong>Exportar</strong> para descargar un archivo <code>.json</code> con tu nombre y llevarlo al equipo de presentación.'
+            },
+            {
+                targetId: 'importJsonBtn',
+                title: '7. Importa en el PC de presentación',
+                text: 'En el computador donde se realizará la exposición, pulsa <strong>Importar</strong> y selecciona el archivo <code>.json</code> para incorporar los procesos al tablero.'
+            }
+        ];
+
+        let presenters = [...DEFAULT_PRESENTERS];
+        let works = [];
+        let selectedPresenter = '';
+        let unstackedPresenterInAll = null;
+        let fsPresenterLock = null;
+        let cardActivePhoto = {};
+        let collapsedCards = {};
+        let allCardsCollapsed = false;
+        let currentFsVisibleIndex = 0;
+        let currentPhotoIndex = 0;
+        let fsZoom = 1;
+        let fsPanX = 0;
+        let fsPanY = 0;
+        let isFsPanning = false;
+        let panStartX = 0;
+        let panStartY = 0;
+        let editingWorkId = null;
+        let pendingAddWorkId = null;
+        let pendingReplaceTarget = null;
+        let draggedWorkId = null;
+        let inactivityTimer = null;
+        let draftImages = [];
+        let currentTourStep = 0;
+
+        // Estado del cronómetro automático por presentador
+        let presentationLogs = {};
+        let activeTimerPresenter = null;
+        let activeTimerStartMs = null;
+        let timerTickInterval = null;
+
+        let idbPromise = null;
+        const imageUrlCache = new Map();
+
+        // Diálogo modal propio (reemplaza alert y confirm nativos)
+        function showAppDialog({ title = 'Aviso', message = '', showCancel = false, confirmText = 'Aceptar', isDanger = false }) {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('appDialogModal');
+                const titleEl = document.getElementById('appDialogTitle');
+                const msgEl = document.getElementById('appDialogMessage');
+                const cancelBtn = document.getElementById('appDialogCancelBtn');
+                const confirmBtn = document.getElementById('appDialogConfirmBtn');
+                const closeX = document.getElementById('appDialogCloseX');
+
+                titleEl.textContent = title;
+                msgEl.textContent = message;
+                cancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
+                confirmBtn.textContent = confirmText;
+                confirmBtn.className = isDanger ? 'btn btn-danger' : 'btn btn-primary';
+
+                const cleanup = (result) => {
+                    overlay.classList.remove('active');
+                    confirmBtn.onclick = null;
+                    cancelBtn.onclick = null;
+                    closeX.onclick = null;
+                    resolve(result);
+                };
+
+                confirmBtn.onclick = () => cleanup(true);
+                cancelBtn.onclick = () => cleanup(false);
+                closeX.onclick = () => cleanup(false);
+                overlay.classList.add('active');
+            });
+        }
+
+        function showNotice(message, title = 'Aviso') {
+            return showAppDialog({ title, message, showCancel: false, confirmText: 'Entendido' });
+        }
+
+        function showConfirm(message, title = 'Confirmar acción', isDanger = true) {
+            return showAppDialog({
+                title,
+                message,
+                showCancel: true,
+                confirmText: isDanger ? 'Sí, continuar' : 'Aceptar',
+                isDanger
+            });
+        }
+
+        function formatDuration(ms) {
+            const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            if (hrs > 0) {
+                return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function formatClockTime(ts) {
+            try {
+                return new Date(ts).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function ensurePresenterLogEntry(name) {
+            if (!presentationLogs[name]) {
+                presentationLogs[name] = { totalMs: 0, sessions: [] };
+            }
+            return presentationLogs[name];
+        }
+
+        function loadPresentationTimings() {
+            const raw = localStorage.getItem(TIMINGS_KEY);
+            if (!raw) {
+                presentationLogs = {};
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                presentationLogs = (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (e) {
+                presentationLogs = {};
+            }
+        }
+
+        function savePresentationTimings() {
+            try {
+                localStorage.setItem(TIMINGS_KEY, JSON.stringify(presentationLogs));
+            } catch (e) {
+                console.warn('No se pudo guardar el registro de tiempos:', e);
+            }
+        }
+
+        const MIN_VALID_SESSION_MS = 3000; // Ignora cambios accidentales menores a 3 segundos
+
+        function stopActivePresenterTimer(nowMs = Date.now()) {
+            if (!activeTimerPresenter || activeTimerStartMs === null) {
+                activeTimerPresenter = null;
+                activeTimerStartMs = null;
+                updateTimerBadge();
+                return;
+            }
+
+            const elapsedMs = Math.max(0, nowMs - activeTimerStartMs);
+            if (elapsedMs >= MIN_VALID_SESSION_MS) {
+                const entry = ensurePresenterLogEntry(activeTimerPresenter);
+                entry.totalMs = (entry.totalMs || 0) + elapsedMs;
+                entry.sessions.push({
+                    startedAt: activeTimerStartMs,
+                    endedAt: nowMs,
+                    durationMs: elapsedMs
+                });
+                savePresentationTimings();
+            }
+
+            activeTimerPresenter = null;
+            activeTimerStartMs = null;
+            updateTimerBadge();
+        }
+
+        function startPresenterTimer(presenterName, nowMs = Date.now()) {
+            if (!presenterName || presenterName === 'ALL') {
+                stopActivePresenterTimer(nowMs);
+                return;
+            }
+            if (activeTimerPresenter === presenterName && activeTimerStartMs !== null) {
+                updateTimerBadge();
+                return;
+            }
+            if (activeTimerPresenter && activeTimerPresenter !== presenterName) {
+                stopActivePresenterTimer(nowMs);
+            }
+            ensurePresenterLogEntry(presenterName);
+            activeTimerPresenter = presenterName;
+            activeTimerStartMs = nowMs;
+            updateTimerBadge();
+        }
+
+        function handlePresenterSelectionChange(newSelection) {
+            const nowMs = Date.now();
+            if (activeTimerPresenter && activeTimerPresenter !== newSelection) {
+                stopActivePresenterTimer(nowMs);
+            }
+            selectedPresenter = newSelection;
+            unstackedPresenterInAll = null;
+
+            if (newSelection && newSelection !== 'ALL') {
+                startPresenterTimer(newSelection, nowMs);
+            } else {
+                updateTimerBadge();
+            }
+            renderGallery();
+        }
+
+        function getCurrentActiveElapsedMs(nowMs = Date.now()) {
+            if (!activeTimerPresenter || activeTimerStartMs === null) return 0;
+            return Math.max(0, nowMs - activeTimerStartMs);
+        }
+
+        function updateTimerBadge() {
+            const badge = document.getElementById('timerBadge');
+            const textEl = document.getElementById('timerText');
+            if (!badge || !textEl) return;
+
+            if (activeTimerPresenter && activeTimerStartMs !== null) {
+                const currentElapsed = getCurrentActiveElapsedMs();
+                const savedTotal = presentationLogs[activeTimerPresenter]?.totalMs || 0;
+                badge.classList.add('is-running');
+                textEl.textContent = `${activeTimerPresenter}: ${formatDuration(currentElapsed)} (Total: ${formatDuration(savedTotal + currentElapsed)})`;
+            } else {
+                badge.classList.remove('is-running');
+                textEl.textContent = 'Cronómetro: detenido';
+            }
+        }
+
+        function startTimerLoop() {
+            if (timerTickInterval) clearInterval(timerTickInterval);
+            timerTickInterval = setInterval(() => {
+                if (activeTimerPresenter && activeTimerStartMs !== null) {
+                    updateTimerBadge();
+                    if (timingsModal && timingsModal.classList.contains('active')) {
+                        renderTimingsModalContent();
+                    }
+                }
+            }, 250);
+        }
+
+        // Modal de Registro de Tiempos
+        const timingsModal = document.getElementById('timingsModal');
+        document.getElementById('openTimingsBtn').addEventListener('click', openTimingsModal);
+
+        function openTimingsModal() {
+            renderTimingsModalContent();
+            timingsModal.classList.add('active');
+        }
+
+        function closeTimingsModal() {
+            timingsModal.classList.remove('active');
+        }
+
+        function deleteSingleTimingSession(presenterName, sessionIndex) {
+            const log = presentationLogs[presenterName];
+            if (!log || !Array.isArray(log.sessions) || sessionIndex < 0 || sessionIndex >= log.sessions.length) return;
+            log.sessions.splice(sessionIndex, 1);
+            log.totalMs = log.sessions.reduce((acc, s) => acc + (s.durationMs || 0), 0);
+            if (log.sessions.length === 0 && log.totalMs === 0) {
+                delete presentationLogs[presenterName];
+            }
+            savePresentationTimings();
+            updateTimerBadge();
+            renderTimingsModalContent();
+        }
+
+        function renderTimingsModalContent() {
+            const container = document.getElementById('timingsContent');
+            if (!container) return;
+            const nowMs = Date.now();
+
+            const allNames = Array.from(new Set([
+                ...presenters,
+                ...Object.keys(presentationLogs),
+                ...(activeTimerPresenter ? [activeTimerPresenter] : [])
+            ]));
+
+            container.innerHTML = allNames.map(name => {
+                const log = presentationLogs[name] || { totalMs: 0, sessions: [] };
+                const isRunning = activeTimerPresenter === name && activeTimerStartMs !== null;
+                const liveMs = isRunning ? Math.max(0, nowMs - activeTimerStartMs) : 0;
+                const totalMs = (log.totalMs || 0) + liveMs;
+                const sessions = Array.isArray(log.sessions) ? log.sessions : [];
+                const jsNameArg = escapeJsAttr(name);
+
+                const activeRowHtml = isRunning
+                    ? `
+                        <div class="timing-session-row" style="border-color:#b85d1e; background:#fdf3ec;">
+                            <span><strong>En curso</strong> (inicio ${formatClockTime(activeTimerStartMs)})</span>
+                            <strong style="color:#6b3410;">${formatDuration(liveMs)}</strong>
+                        </div>
+                    `
+                    : '';
+
+                const completedRowsHtml = sessions.slice().reverse().map((s, revIdx) => {
+                    const realIdx = sessions.length - 1 - revIdx;
+                    const num = realIdx + 1;
+                    return `
+                        <div class="timing-session-row">
+                            <span>Presentación #${num} (${formatClockTime(s.startedAt)} – ${formatClockTime(s.endedAt)})</span>
+                            <span style="display:inline-flex; align-items:center; gap:0.45rem;">
+                                <strong>${formatDuration(s.durationMs)}</strong>
+                                <button type="button" onclick="deleteSingleTimingSession('${jsNameArg}', ${realIdx})" title="Eliminar este registro" style="background:none; border:none; color:#9b1c2c; font-weight:700; cursor:pointer; padding:0 0.25rem; font-size:0.95rem;">&times;</button>
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                const sessionsHtml = (activeRowHtml || completedRowsHtml)
+                    ? `${activeRowHtml}${completedRowsHtml}`
+                    : `<div style="font-size:0.78rem; color:#64748b;">Sin presentaciones registradas aún.</div>`;
+
+                return `
+                    <div class="timing-summary-card">
+                        <div class="timing-summary-top">
+                            <span class="timing-presenter-name">
+                                ${escapeHtml(name)} ${isRunning ? '<span style="color:#6b3410; font-size:0.78rem;">(Presentando ahora...)</span>' : ''}
+                            </span>
+                            <span class="timing-total-pill">Total: ${formatDuration(totalMs)}</span>
+                        </div>
+                        <div class="timing-sessions-list">${sessionsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function clearPresentationTimings() {
+            const confirmed = await showConfirm(
+                '¿Deseas borrar todo el historial de tiempos de presentación?\n\nEsta acción no se puede deshacer.',
+                'Borrar registro de tiempos'
+            );
+            if (!confirmed) return;
+            presentationLogs = {};
+            if (activeTimerPresenter) {
+                activeTimerStartMs = Date.now();
+                ensurePresenterLogEntry(activeTimerPresenter);
+            }
+            savePresentationTimings();
+            updateTimerBadge();
+            renderTimingsModalContent();
+        }
+
+        // Apilar y desapilar por presentador en vista "Todos"
+        function togglePresenterStack(presenterName) {
+            if (selectedPresenter !== 'ALL') return;
+            if (unstackedPresenterInAll === presenterName) {
+                unstackedPresenterInAll = null;
+            } else {
+                unstackedPresenterInAll = presenterName;
+            }
+            renderGallery();
+        }
+
+        function stackAllPresenters() {
+            unstackedPresenterInAll = null;
+            renderGallery();
+        }
+
+        function openFullscreenForPresenter(presenterName) {
+            const list = works.filter(w => w.presenter === presenterName);
+            if (!list.length) return;
+            if (tourLayer.classList.contains('active')) {
+                endTour();
+            }
+            fsPresenterLock = presenterName;
+            currentFsVisibleIndex = 0;
+            const firstWork = list[0];
+            currentPhotoIndex = Math.min(cardActivePhoto[firstWork.id] || 0, Math.max(0, firstWork.imageKeys.length - 1));
+            resetFsZoom();
+            updateFullscreenContent();
+            fsViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            enterBrowserFullscreen();
+            resetInactivityTimer();
+        }
+
+        function openImageDB() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) {
+                    reject(new Error('IndexedDB no está disponible en este navegador.'));
+                    return;
+                }
+                const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+                req.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return idbPromise;
+        }
+
+        async function putImageBlobInDB(key, blob) {
+            const db = await openImageDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                const store = tx.objectStore(IDB_STORE);
+                store.put(blob, key);
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error);
+            });
+        }
+
+        async function getImageBlobFromDB(key) {
+            const db = await openImageDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(IDB_STORE, 'readonly');
+                const store = tx.objectStore(IDB_STORE);
+                const req = store.get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function deleteImageFromDB(key) {
+            if (!key) return;
+            revokeCachedImageUrl(key);
+            try {
+                const db = await openImageDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).delete(key);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {
+                console.warn('No se pudo eliminar imagen de IndexedDB:', key, e);
+            }
+        }
+
+        function generateImageKey(workId, idx = 0) {
+            return `img_${workId}_${idx}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function getOrCreateObjectUrl(key, blob) {
+            if (!blob) return '';
+            if (imageUrlCache.has(key)) {
+                return imageUrlCache.get(key);
+            }
+            const url = URL.createObjectURL(blob);
+            imageUrlCache.set(key, url);
+            return url;
+        }
+
+        function revokeCachedImageUrl(key) {
+            if (imageUrlCache.has(key)) {
+                URL.revokeObjectURL(imageUrlCache.get(key));
+                imageUrlCache.delete(key);
+            }
+        }
+
+        function getWorkImageSrc(work, idx) {
+            const key = work.imageKeys?.[idx];
+            if (!key) return '';
+            return imageUrlCache.get(key) || '';
+        }
+
+        async function hydrateWorkImageUrls(workList) {
+            const keys = new Set();
+            workList.forEach(w => {
+                (w.imageKeys || []).forEach(k => keys.add(k));
+            });
+            await Promise.all(Array.from(keys).map(async (key) => {
+                if (imageUrlCache.has(key)) return;
+                try {
+                    const blob = await getImageBlobFromDB(key);
+                    if (blob) {
+                        getOrCreateObjectUrl(key, blob);
+                    }
+                } catch (e) {
+                    console.warn('Error leyendo imagen de IndexedDB:', key, e);
+                }
+            }));
+        }
+
+        function dataUrlToBlob(dataUrl) {
+            const parts = String(dataUrl || '').split(',');
+            if (parts.length < 2) return null;
+            const mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+            const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+            const byteString = atob(parts[1]);
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+            }
+            return new Blob([ab], { type: mime });
+        }
+
+        function blobToDataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        function slugifyName(name) {
+            return String(name || 'presentador')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'presentador';
+        }
+
+        function normalizeWorkType(rawVal) {
+            const val = String(rawVal || '').trim();
+            if (/^LE\b/i.test(val)) return 'LE';
+            if (/^LP\b/i.test(val)) return 'LP';
+            if (/^LR\b/i.test(val)) return 'LR';
+            if (/^LS\b/i.test(val)) return 'LS';
+            return val || 'LE';
+        }
+
+        function loadPresenters() {
+            const saved = localStorage.getItem(PRESENTERS_KEY);
+            if (!saved) return;
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length === 10) {
+                    presenters = parsed.map((val, i) => {
+                        const clean = String(val || '').trim();
+                        return clean || DEFAULT_PRESENTERS[i];
+                    });
+                }
+            } catch (e) {
+                presenters = [...DEFAULT_PRESENTERS];
+            }
+        }
+
+        function savePresenters() {
+            localStorage.setItem(PRESENTERS_KEY, JSON.stringify(presenters));
+        }
+
+        function loadCompactPreference() {
+            allCardsCollapsed = localStorage.getItem(COMPACT_CARDS_KEY) === '1';
+        }
+
+        function updateCompactToggleButton() {
+            const btn = document.getElementById('toggleCompactBtn');
+            const visible = getVisibleWorks();
+            const hasWorks = visible.length > 0;
+            const everyoneCollapsed = hasWorks && visible.every(w => isCardCollapsed(w.id));
+
+            btn.disabled = !hasWorks;
+            if (everyoneCollapsed) {
+                btn.textContent = 'Expandir tarjetas';
+                btn.classList.add('is-active');
+            } else {
+                btn.textContent = 'Recoger tarjetas';
+                btn.classList.remove('is-active');
+            }
+        }
+
+        function updateClearAllButton() {
+            const btn = document.getElementById('clearAllWorksBtn');
+            if (!btn) return;
+            const targets = getWorksToClearAll();
+            btn.disabled = targets.length === 0;
+            if (!selectedPresenter || selectedPresenter === 'ALL') {
+                btn.textContent = 'Borrar todo';
+                btn.title = 'Borrar todas las presentaciones del tablero (esta acción no se puede deshacer)';
+            } else {
+                btn.textContent = `Borrar todo (${selectedPresenter})`;
+                btn.title = `Borrar todas las presentaciones de ${selectedPresenter} (esta acción no se puede deshacer)`;
+            }
+        }
+
+        function isCardCollapsed(workId) {
+            if (Object.prototype.hasOwnProperty.call(collapsedCards, workId)) {
+                return Boolean(collapsedCards[workId]);
+            }
+            return allCardsCollapsed;
+        }
+
+        function toggleSingleCardCollapse(workId) {
+            collapsedCards[workId] = !isCardCollapsed(workId);
+            renderGallery();
+        }
+
+        document.getElementById('toggleCompactBtn').addEventListener('click', () => {
+            const visible = getVisibleWorks();
+            const shouldExpand = visible.length > 0 && visible.every(w => isCardCollapsed(w.id));
+            allCardsCollapsed = !shouldExpand;
+            collapsedCards = {};
+            localStorage.setItem(COMPACT_CARDS_KEY, allCardsCollapsed ? '1' : '0');
+            renderGallery();
+        });
+
+        function syncPresenterSelectors() {
+            const topSelect = document.getElementById('presenterSelect');
+            const formSelect = document.getElementById('workPresenter');
+
+            const previousTop = selectedPresenter;
+            topSelect.innerHTML = [
+                `<option value="">Seleccione su nombre</option>`,
+                ...presenters.map((name) => {
+                    return `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+                }),
+                `<option value="ALL">Todos (${presenters.length} presentadores)</option>`
+            ].join('');
+
+            if (previousTop !== '' && previousTop !== 'ALL' && !presenters.includes(previousTop)) {
+                handlePresenterSelectionChange('');
+            }
+            topSelect.value = selectedPresenter;
+
+            const previousFormVal = formSelect.value;
+            formSelect.innerHTML = presenters.map((name) => {
+                return `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`;
+            }).join('');
+            if (presenters.includes(previousFormVal)) {
+                formSelect.value = previousFormVal;
+            }
+        }
+
+        function normalizePresenter(rawVal) {
+            if (presenters.includes(rawVal)) return rawVal;
+            const clean = String(rawVal || '').trim().toLowerCase();
+            const foundBySlug = presenters.find(p => slugifyName(p) === clean || p.toLowerCase() === clean);
+            if (foundBySlug) return foundBySlug;
+
+            const match = String(rawVal || '').match(/(\d+)/);
+            if (match) {
+                const n = parseInt(match[1], 10);
+                if (n >= 1 && n <= presenters.length) return presenters[n - 1];
+            }
+            return presenters[0];
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadPresenters();
+            loadCompactPreference();
+            loadPresentationTimings();
+            startTimerLoop();
+            updateTimerBadge();
+            await loadFromStorage();
+            syncPresenterSelectors();
+
+            const topSelect = document.getElementById('presenterSelect');
+            topSelect.addEventListener('change', (e) => {
+                handlePresenterSelectionChange(e.target.value);
+            });
+
+            renderGallery();
+
+            if (!localStorage.getItem(TOUR_SEEN_KEY)) {
+                setTimeout(() => startTour(0), 220);
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (activeTimerPresenter && activeTimerStartMs !== null) {
+                stopActivePresenterTimer(Date.now());
+            }
+        });
+
+        // =====================================================================
+        // Lógica de Burbujas Indicadoras Paso a Paso
+        // =====================================================================
+        const tourLayer = document.getElementById('tourLayer');
+        const tourSpotlight = document.getElementById('tourSpotlight');
+        const tourBubble = document.getElementById('tourBubble');
+
+        document.getElementById('startTourBtn').addEventListener('click', () => startTour(0));
+
+        function startTour(stepIdx = 0) {
+            currentTourStep = Math.max(0, Math.min(stepIdx, TOUR_STEPS.length - 1));
+            tourLayer.classList.add('active');
+            renderTourStep();
+        }
+
+        function endTour() {
+            localStorage.setItem(TOUR_SEEN_KEY, '1');
+            tourLayer.classList.remove('active');
+        }
+
+        function nextTourStep() {
+            if (currentTourStep < TOUR_STEPS.length - 1) {
+                currentTourStep++;
+                renderTourStep();
+            } else {
+                endTour();
+            }
+        }
+
+        function prevTourStep() {
+            if (currentTourStep > 0) {
+                currentTourStep--;
+                renderTourStep();
+            }
+        }
+
+        function renderTourStep() {
+            const step = TOUR_STEPS[currentTourStep];
+            if (!step) return;
+
+            document.getElementById('tourStepLabel').textContent = `Paso ${currentTourStep + 1} de ${TOUR_STEPS.length}`;
+            document.getElementById('tourBubbleTitle').textContent = step.title;
+            document.getElementById('tourBubbleText').innerHTML = step.text;
+
+            const dotsContainer = document.getElementById('tourDots');
+            dotsContainer.innerHTML = TOUR_STEPS.map((_, idx) =>
+                `<span class="tour-dot ${idx === currentTourStep ? 'active' : ''}"></span>`
+            ).join('');
+
+            document.getElementById('tourPrevBtn').disabled = currentTourStep === 0;
+            document.getElementById('tourNextBtn').textContent =
+                currentTourStep === TOUR_STEPS.length - 1 ? 'Finalizar' : 'Siguiente';
+
+            positionTourBubble();
+        }
+
+        function positionTourBubble() {
+            if (!tourLayer.classList.contains('active')) return;
+            const step = TOUR_STEPS[currentTourStep];
+            const targetEl = document.getElementById(step.targetId);
+            const margin = 12;
+            const pad = 6;
+
+            if (!targetEl) {
+                tourSpotlight.style.display = 'none';
+                tourBubble.dataset.placement = 'center';
+                tourBubble.style.top = `${Math.max(margin, (window.innerHeight - tourBubble.offsetHeight) / 2)}px`;
+                tourBubble.style.left = `${Math.max(margin, (window.innerWidth - tourBubble.offsetWidth) / 2)}px`;
+                return;
+            }
+
+            const rect = targetEl.getBoundingClientRect();
+            const isBoardStep = step.targetId === 'boardMain';
+            const spotTop = Math.max(4, rect.top - pad);
+            const spotLeft = Math.max(4, rect.left - pad);
+            const spotWidth = Math.min(window.innerWidth - spotLeft - 4, rect.width + pad * 2);
+            const spotHeight = isBoardStep
+                ? Math.min(220, rect.height)
+                : Math.min(window.innerHeight - spotTop - 4, rect.height + pad * 2);
+
+            tourSpotlight.style.display = 'block';
+            tourSpotlight.style.top = `${spotTop}px`;
+            tourSpotlight.style.left = `${spotLeft}px`;
+            tourSpotlight.style.width = `${spotWidth}px`;
+            tourSpotlight.style.height = `${spotHeight}px`;
+
+            const bubbleWidth = tourBubble.offsetWidth || 360;
+            const bubbleHeight = tourBubble.offsetHeight || 190;
+            const targetCenterX = spotLeft + spotWidth / 2;
+
+            let left = Math.round(targetCenterX - bubbleWidth / 2);
+            left = Math.max(margin, Math.min(window.innerWidth - bubbleWidth - margin, left));
+
+            let top;
+            if (isBoardStep) {
+                top = Math.round(spotTop + Math.min(spotHeight + 16, 175));
+                tourBubble.dataset.placement = 'bottom';
+            } else if (spotTop + spotHeight + 16 + bubbleHeight <= window.innerHeight - margin) {
+                top = Math.round(spotTop + spotHeight + 16);
+                tourBubble.dataset.placement = 'bottom';
+            } else if (spotTop - 16 - bubbleHeight >= margin) {
+                top = Math.round(spotTop - 16 - bubbleHeight);
+                tourBubble.dataset.placement = 'top';
+            } else {
+                top = Math.max(margin, Math.round((window.innerHeight - bubbleHeight) / 2));
+                tourBubble.dataset.placement = 'center';
+            }
+
+            const arrowLeft = Math.max(18, Math.min(bubbleWidth - 32, Math.round(targetCenterX - left - 7)));
+            tourBubble.style.setProperty('--arrow-left', `${arrowLeft}px`);
+            tourBubble.style.top = `${top}px`;
+            tourBubble.style.left = `${left}px`;
+        }
+
+        window.addEventListener('resize', positionTourBubble);
+        window.addEventListener('scroll', positionTourBubble, { passive: true });
+
+        // Modal Nombres de Presentadores
+        const namesModal = document.getElementById('namesModal');
+        document.getElementById('openNamesBtn').addEventListener('click', openNamesModal);
+
+        function openNamesModal() {
+            const container = document.getElementById('presentersConfigGrid');
+            container.innerHTML = presenters.map((name, idx) => {
+                return `
+                    <div>
+                        <label class="presenter-slot-label" for="presenterInput_${idx}">
+                            Presentador ${idx + 1}
+                        </label>
+                        <input type="text"
+                               id="presenterInput_${idx}"
+                               value="${escapeHtml(name)}"
+                               placeholder="${escapeHtml(DEFAULT_PRESENTERS[idx])}">
+                    </div>
+                `;
+            }).join('');
+            namesModal.classList.add('active');
+        }
+
+        function closeNamesModal() {
+            namesModal.classList.remove('active');
+        }
+
+        document.getElementById('namesForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const oldNames = [...presenters];
+            const newNames = presenters.map((_, idx) => {
+                const val = document.getElementById(`presenterInput_${idx}`).value.trim();
+                return val || DEFAULT_PRESENTERS[idx];
+            });
+
+            works.forEach(w => {
+                const slotIdx = oldNames.indexOf(w.presenter);
+                if (slotIdx !== -1) {
+                    w.presenter = newNames[slotIdx];
+                }
+            });
+
+            const updatedLogs = {};
+            Object.keys(presentationLogs).forEach(key => {
+                const slotIdx = oldNames.indexOf(key);
+                const targetKey = slotIdx !== -1 ? newNames[slotIdx] : key;
+                if (updatedLogs[targetKey]) {
+                    updatedLogs[targetKey].totalMs += presentationLogs[key].totalMs || 0;
+                    updatedLogs[targetKey].sessions.push(...(presentationLogs[key].sessions || []));
+                } else {
+                    updatedLogs[targetKey] = presentationLogs[key];
+                }
+            });
+            presentationLogs = updatedLogs;
+            savePresentationTimings();
+
+            if (activeTimerPresenter) {
+                const activeSlot = oldNames.indexOf(activeTimerPresenter);
+                if (activeSlot !== -1) {
+                    activeTimerPresenter = newNames[activeSlot];
+                }
+            }
+
+            if (unstackedPresenterInAll) {
+                const unstackedSlot = oldNames.indexOf(unstackedPresenterInAll);
+                if (unstackedSlot !== -1) {
+                    unstackedPresenterInAll = newNames[unstackedSlot];
+                }
+            }
+
+            if (selectedPresenter && selectedPresenter !== 'ALL') {
+                const selIdx = oldNames.indexOf(selectedPresenter);
+                if (selIdx !== -1) {
+                    selectedPresenter = newNames[selIdx];
+                }
+            }
+
+            presenters = newNames;
+            savePresenters();
+            saveToStorage();
+            syncPresenterSelectors();
+            updateTimerBadge();
+            renderGallery();
+            closeNamesModal();
+        });
+
+        async function loadFromStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY)
+                || localStorage.getItem('ddi_uls_obras_v5')
+                || localStorage.getItem('ddi_uls_obras_v4')
+                || localStorage.getItem('ddi_uls_obras_v3')
+                || localStorage.getItem('ddi_uls_obras_v2')
+                || localStorage.getItem('ddi_uls_obras_v1');
+            if (!saved) return;
+            try {
+                const parsed = JSON.parse(saved);
+                if (!Array.isArray(parsed)) return;
+
+                let migratedLegacyImages = false;
+                const normalized = [];
+
+                for (let idx = 0; idx < parsed.length; idx++) {
+                    const w = parsed[idx];
+                    const workId = w.id || Date.now() + idx;
+                    let imageKeys = Array.isArray(w.imageKeys) ? [...w.imageKeys] : [];
+
+                    if (!imageKeys.length && Array.isArray(w.images) && w.images.length) {
+                        migratedLegacyImages = true;
+                        for (let pIdx = 0; pIdx < w.images.length; pIdx++) {
+                            const blob = dataUrlToBlob(w.images[pIdx]);
+                            if (blob) {
+                                const key = generateImageKey(workId, pIdx);
+                                await putImageBlobInDB(key, blob);
+                                imageKeys.push(key);
+                            }
+                        }
+                    } else if (!imageKeys.length && w.image) {
+                        migratedLegacyImages = true;
+                        const blob = dataUrlToBlob(w.image);
+                        if (blob) {
+                            const key = generateImageKey(workId, 0);
+                            await putImageBlobInDB(key, blob);
+                            imageKeys.push(key);
+                        }
+                    }
+
+                    if (imageKeys.length > 0) {
+                        normalized.push({
+                            id: workId,
+                            presenter: normalizePresenter(w.presenter || w.inspector),
+                            name: w.name || '',
+                            code: w.code || '',
+                            role: w.role || 'Gestión',
+                            type: normalizeWorkType(w.type),
+                            events: w.events || '',
+                            imageKeys
+                        });
+                    }
+                }
+
+                works = normalized;
+                await hydrateWorkImageUrls(works);
+
+                let prunedMissing = false;
+                works.forEach(w => {
+                    const validKeys = w.imageKeys.filter(k => imageUrlCache.has(k));
+                    if (validKeys.length !== w.imageKeys.length) {
+                        w.imageKeys = validKeys;
+                        prunedMissing = true;
+                    }
+                });
+                works = works.filter(w => w.imageKeys.length > 0);
+
+                if (migratedLegacyImages || prunedMissing) {
+                    saveToStorage();
+                }
+            } catch (e) {
+                console.error('Error cargando procesos:', e);
+                works = [];
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                const metadataOnly = works.map(w => ({
+                    id: w.id,
+                    presenter: w.presenter,
+                    name: w.name,
+                    code: w.code,
+                    role: w.role,
+                    type: w.type,
+                    events: w.events,
+                    imageKeys: [...(w.imageKeys || [])]
+                }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(metadataOnly));
+                return true;
+            } catch (e) {
+                showNotice('No se pudo guardar el registro en el almacenamiento local del navegador.', 'Error de almacenamiento');
+                return false;
+            }
+        }
+
+        function getVisibleWorks() {
+            if (!selectedPresenter) return [];
+            if (selectedPresenter === 'ALL') return works;
+            return works.filter(w => w.presenter === selectedPresenter);
+        }
+
+        function getWorksToClearAll() {
+            if (selectedPresenter && selectedPresenter !== 'ALL') {
+                return works.filter(w => w.presenter === selectedPresenter);
+            }
+            return works;
+        }
+
+        function getFullscreenWorks() {
+            if (fsPresenterLock) {
+                return works.filter(w => w.presenter === fsPresenterLock);
+            }
+            return getVisibleWorks();
+        }
+
+        function getPresenterWorkCount(presenterName) {
+            return works.filter(w => w.presenter === presenterName).length;
+        }
+
+        function findWorkIndexById(workId) {
+            return works.findIndex(w => w.id === workId);
+        }
+
+        // Exportar e Importar respaldo JSON
+        document.getElementById('exportJsonBtn').addEventListener('click', async () => {
+            const listToExport = selectedPresenter === 'ALL' ? works : getVisibleWorks();
+            const defaultFileName = selectedPresenter === 'ALL'
+                ? 'procesos_todos_presentadores.json'
+                : selectedPresenter
+                    ? `procesos_${slugifyName(selectedPresenter)}.json`
+                    : 'procesos_seleccion.json';
+
+            const serialized = [];
+            for (const w of listToExport) {
+                const images = [];
+                for (const key of (w.imageKeys || [])) {
+                    let blob = null;
+                    try {
+                        blob = await getImageBlobFromDB(key);
+                    } catch (e) {
+                        blob = null;
+                    }
+                    if (blob) {
+                        images.push(await blobToDataUrl(blob));
+                    } else if (imageUrlCache.has(key)) {
+                        const resp = await fetch(imageUrlCache.get(key));
+                        images.push(await blobToDataUrl(await resp.blob()));
+                    }
+                }
+                serialized.push({
+                    id: w.id,
+                    presenter: w.presenter,
+                    name: w.name,
+                    code: w.code,
+                    role: w.role,
+                    type: normalizeWorkType(w.type),
+                    events: w.events,
+                    images
+                });
+            }
+
+            const blob = new Blob([JSON.stringify(serialized, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = defaultFileName;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        const importJsonInput = document.getElementById('importJsonInput');
+        document.getElementById('importJsonBtn').addEventListener('click', () => {
+            importJsonInput.value = '';
+            importJsonInput.click();
+        });
+
+        importJsonInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const imported = JSON.parse(text);
+                if (!Array.isArray(imported)) {
+                    await showNotice('El archivo JSON no tiene un formato válido.', 'Archivo inválido');
+                    return;
+                }
+
+                const prevWorks = [...works];
+                let addedCount = 0;
+
+                for (const raw of imported) {
+                    const pres = normalizePresenter(raw.presenter || raw.inspector);
+                    if (getPresenterWorkCount(pres) >= MAX_WORKS_PER_PRESENTER) continue;
+                    const rawImgs = Array.isArray(raw.images) ? raw.images : (raw.image ? [raw.image] : []);
+                    if (!rawImgs.length) continue;
+
+                    const workId = Date.now() + Math.floor(Math.random() * 100000) + addedCount;
+                    const imageKeys = [];
+
+                    for (let i = 0; i < rawImgs.length; i++) {
+                        const blob = dataUrlToBlob(rawImgs[i]);
+                        if (blob) {
+                            const key = generateImageKey(workId, i);
+                            await putImageBlobInDB(key, blob);
+                            getOrCreateObjectUrl(key, blob);
+                            imageKeys.push(key);
+                        }
+                    }
+
+                    if (!imageKeys.length) continue;
+
+                    works.push({
+                        id: workId,
+                        presenter: pres,
+                        name: String(raw.name || '').trim(),
+                        code: String(raw.code || '').trim(),
+                        role: raw.role || 'Gestión',
+                        type: normalizeWorkType(raw.type),
+                        events: String(raw.events || '').trim(),
+                        imageKeys
+                    });
+                    addedCount++;
+                }
+
+                if (!saveToStorage()) {
+                    works = prevWorks;
+                    return;
+                }
+                renderGallery();
+                await showNotice(`Se importaron ${addedCount} proceso(s).`, 'Importación completada');
+            } catch (err) {
+                await showNotice('No se pudo leer el archivo JSON.', 'Error de lectura');
+            }
+        });
+
+        // Borrar todas las presentaciones
+        document.getElementById('clearAllWorksBtn').addEventListener('click', clearAllPresentations);
+
+        async function clearAllPresentations() {
+            const targets = getWorksToClearAll();
+            if (!targets.length) return;
+
+            const isScopedToPresenter = Boolean(selectedPresenter && selectedPresenter !== 'ALL');
+            const confirmMsg = isScopedToPresenter
+                ? `¿Deseas borrar todas las presentaciones de ${selectedPresenter} (${targets.length})?\n\nEsta acción no se puede deshacer.`
+                : `¿Deseas borrar todas las presentaciones del tablero (${targets.length})?\n\nEsta acción no se puede deshacer.`;
+
+            const confirmed = await showConfirm(confirmMsg, 'Borrar presentaciones');
+            if (!confirmed) return;
+
+            const targetIds = new Set(targets.map(w => w.id));
+            const keysToRemove = [];
+            targets.forEach(w => {
+                (w.imageKeys || []).forEach(k => keysToRemove.push(k));
+                delete cardActivePhoto[w.id];
+                delete collapsedCards[w.id];
+            });
+
+            works = works.filter(w => !targetIds.has(w.id));
+            if (unstackedPresenterInAll && !works.some(w => w.presenter === unstackedPresenterInAll)) {
+                unstackedPresenterInAll = null;
+            }
+            saveToStorage();
+
+            for (const k of keysToRemove) {
+                await deleteImageFromDB(k);
+            }
+
+            if (fsViewer.classList.contains('active') && !getFullscreenWorks().length) {
+                closeFullscreen();
+            }
+
+            renderGallery();
+        }
+
+        function moveWorkOrderById(workId, direction) {
+            const currentGlobalIdx = findWorkIndexById(workId);
+            if (currentGlobalIdx === -1) return;
+
+            const scopedPresenter = selectedPresenter === 'ALL' ? unstackedPresenterInAll : selectedPresenter;
+
+            if (scopedPresenter) {
+                const presIndices = [];
+                works.forEach((w, i) => {
+                    if (w.presenter === scopedPresenter) presIndices.push(i);
+                });
+                const posInPres = presIndices.indexOf(currentGlobalIdx);
+                const targetPosInPres = posInPres + direction;
+                if (targetPosInPres < 0 || targetPosInPres >= presIndices.length) return;
+
+                const targetGlobalIdx = presIndices[targetPosInPres];
+                const [moved] = works.splice(currentGlobalIdx, 1);
+                works.splice(targetGlobalIdx, 0, moved);
+            } else {
+                const targetGlobalIdx = currentGlobalIdx + direction;
+                if (targetGlobalIdx < 0 || targetGlobalIdx >= works.length) return;
+                const [moved] = works.splice(currentGlobalIdx, 1);
+                works.splice(targetGlobalIdx, 0, moved);
+            }
+
+            if (!saveToStorage()) {
+                loadFromStorage();
+                return;
+            }
+            renderGallery();
+        }
+
+        function handleDragStart(e, workId) {
+            draggedWorkId = workId;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(workId));
+            e.currentTarget.classList.add('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            if (!e.currentTarget.classList.contains('drag-over')) {
+                e.currentTarget.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e, targetWorkId) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const fromId = draggedWorkId !== null ? draggedWorkId : Number(e.dataTransfer.getData('text/plain'));
+            draggedWorkId = null;
+            if (!fromId || fromId === targetWorkId) return;
+
+            const fromGlobal = findWorkIndexById(fromId);
+            const toGlobal = findWorkIndexById(targetWorkId);
+            if (fromGlobal === -1 || toGlobal === -1) return;
+
+            const [moved] = works.splice(fromGlobal, 1);
+            works.splice(toGlobal, 0, moved);
+
+            if (!saveToStorage()) {
+                loadFromStorage();
+                return;
+            }
+            renderGallery();
+        }
+
+        function handleDragEnd() {
+            draggedWorkId = null;
+            document.querySelectorAll('.work-card').forEach(el => {
+                el.classList.remove('dragging', 'drag-over');
+            });
+        }
+
+        function compressImageToBlob(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const maxDim = 1600;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        canvas.toBlob((blob) => {
+                            if (blob) {
+                                resolve(blob);
+                            } else {
+                                reject(new Error('No se pudo comprimir la imagen.'));
+                            }
+                        }, 'image/jpeg', 0.82);
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function clearDraftImages() {
+            draftImages.forEach(item => {
+                if (item.url) URL.revokeObjectURL(item.url);
+            });
+            draftImages = [];
+        }
+
+        async function processFilesList(fileList) {
+            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            const results = [];
+            for (const file of files) {
+                const blob = await compressImageToBlob(file);
+                const url = URL.createObjectURL(blob);
+                results.push({ blob, url });
+            }
+            return results;
+        }
+
+        // Modal Crear / Editar Texto
+        const modal = document.getElementById('formModal');
+        const openFormBtn = document.getElementById('openFormBtn');
+
+        openFormBtn.addEventListener('click', openCreateModal);
+
+        async function openCreateModal() {
+            if (!selectedPresenter) {
+                await showNotice('Primero selecciona tu nombre en la lista desplegable superior.', 'Selecciona un presentador');
+                document.getElementById('presenterSelect').focus();
+                return;
+            }
+            const targetPresenter = selectedPresenter === 'ALL'
+                ? (unstackedPresenterInAll || presenters[0])
+                : selectedPresenter;
+            if (getPresenterWorkCount(targetPresenter) >= MAX_WORKS_PER_PRESENTER) {
+                await showNotice(`${targetPresenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`, 'Límite alcanzado');
+                return;
+            }
+            editingWorkId = null;
+            document.getElementById('formModalTitle').textContent = 'Registrar Nuevo Proceso';
+            document.getElementById('submitFormBtn').textContent = 'Publicar en Tablero';
+            document.getElementById('createImagesGroup').style.display = 'block';
+            document.getElementById('workImages').required = true;
+            document.getElementById('workForm').reset();
+            document.getElementById('workPresenter').value = targetPresenter;
+            document.getElementById('imagePreviewGrid').innerHTML = '';
+            document.getElementById('fileLabelText').textContent = 'Haz clic para seleccionar una o más imágenes (JPG, PNG, WEBP)';
+            clearDraftImages();
+            modal.classList.add('active');
+        }
+
+        function openEditModalByWorkId(workId) {
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const work = works[idx];
+            editingWorkId = workId;
+            document.getElementById('formModalTitle').textContent = 'Editar Texto del Proceso';
+            document.getElementById('submitFormBtn').textContent = 'Guardar Cambios';
+            document.getElementById('createImagesGroup').style.display = 'none';
+            document.getElementById('workImages').required = false;
+
+            document.getElementById('workPresenter').value = work.presenter;
+            document.getElementById('workName').value = work.name;
+            document.getElementById('workId').value = work.code;
+            document.getElementById('workRole').value = work.role;
+            document.getElementById('workType').value = normalizeWorkType(work.type);
+            document.getElementById('workEvents').value = work.events;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            editingWorkId = null;
+            clearDraftImages();
+            modal.classList.remove('active');
+        }
+
+        document.getElementById('workImages').addEventListener('change', async function(e) {
+            if (!e.target.files.length) return;
+            clearDraftImages();
+            document.getElementById('fileLabelText').textContent = 'Procesando imágenes...';
+            draftImages = await processFilesList(e.target.files);
+            document.getElementById('fileLabelText').textContent = `${draftImages.length} imagen(es) seleccionada(s)`;
+
+            const previewGrid = document.getElementById('imagePreviewGrid');
+            previewGrid.innerHTML = draftImages
+                .map((item, i) => `<img src="${item.url}" class="preview-img" alt="Vista previa ${i + 1}">`)
+                .join('');
+        });
+
+        document.getElementById('workForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const presenter = document.getElementById('workPresenter').value;
+            const name = document.getElementById('workName').value.trim();
+            const code = document.getElementById('workId').value.trim();
+            const role = document.getElementById('workRole').value;
+            const type = normalizeWorkType(document.getElementById('workType').value);
+            const events = document.getElementById('workEvents').value.trim();
+
+            if (editingWorkId !== null) {
+                const idx = findWorkIndexById(editingWorkId);
+                if (idx === -1) return;
+                const target = works[idx];
+                if (target.presenter !== presenter && getPresenterWorkCount(presenter) >= MAX_WORKS_PER_PRESENTER) {
+                    await showNotice(`${presenter} ya tiene el máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`, 'Límite alcanzado');
+                    return;
+                }
+                const backup = { ...target };
+                target.presenter = presenter;
+                target.name = name;
+                target.code = code;
+                target.role = role;
+                target.type = type;
+                target.events = events;
+
+                if (!saveToStorage()) {
+                    works[idx] = backup;
+                    return;
+                }
+                renderGallery();
+                if (fsViewer.classList.contains('active')) {
+                    updateFullscreenContent();
+                }
+                closeModal();
+                return;
+            }
+
+            if (getPresenterWorkCount(presenter) >= MAX_WORKS_PER_PRESENTER) {
+                await showNotice(`${presenter} ya alcanzó el límite máximo de ${MAX_WORKS_PER_PRESENTER} procesos.`, 'Límite alcanzado');
+                return;
+            }
+
+            if (!draftImages.length) {
+                await showNotice('Por favor selecciona al menos una imagen.', 'Imagen requerida');
+                return;
+            }
+
+            const workId = Date.now();
+            const imageKeys = [];
+
+            try {
+                for (let i = 0; i < draftImages.length; i++) {
+                    const key = generateImageKey(workId, i);
+                    await putImageBlobInDB(key, draftImages[i].blob);
+                    getOrCreateObjectUrl(key, draftImages[i].blob);
+                    imageKeys.push(key);
+                }
+            } catch (dbErr) {
+                for (const key of imageKeys) {
+                    await deleteImageFromDB(key);
+                }
+                await showNotice('No se pudieron guardar las imágenes en IndexedDB. Verifica el espacio disponible del navegador.', 'Error al guardar');
+                return;
+            }
+
+            const newWork = {
+                id: workId,
+                presenter,
+                name,
+                code,
+                role,
+                type,
+                events,
+                imageKeys
+            };
+
+            works.push(newWork);
+            if (!saveToStorage()) {
+                works.pop();
+                for (const key of imageKeys) {
+                    await deleteImageFromDB(key);
+                }
+                return;
+            }
+
+            draftImages = [];
+            if (selectedPresenter && selectedPresenter !== 'ALL' && selectedPresenter !== presenter) {
+                document.getElementById('presenterSelect').value = presenter;
+                handlePresenterSelectionChange(presenter);
+            } else {
+                renderGallery();
+            }
+            closeModal();
+        });
+
+        const addMoreInput = document.getElementById('addMoreImagesInput');
+
+        function triggerAddImagesByWorkId(workId) {
+            if (findWorkIndexById(workId) === -1) return;
+            pendingAddWorkId = workId;
+            addMoreInput.value = '';
+            addMoreInput.click();
+        }
+
+        addMoreInput.addEventListener('change', async function(e) {
+            if (!e.target.files.length || pendingAddWorkId === null) return;
+            const idx = findWorkIndexById(pendingAddWorkId);
+            if (idx === -1) return;
+            const targetWork = works[idx];
+
+            const addedItems = await processFilesList(e.target.files);
+            if (!addedItems.length) return;
+
+            const prevLen = targetWork.imageKeys.length;
+            const newKeys = [];
+
+            try {
+                for (let i = 0; i < addedItems.length; i++) {
+                    const key = generateImageKey(targetWork.id, prevLen + i);
+                    await putImageBlobInDB(key, addedItems[i].blob);
+                    getOrCreateObjectUrl(key, addedItems[i].blob);
+                    newKeys.push(key);
+                }
+            } catch (dbErr) {
+                for (const k of newKeys) {
+                    await deleteImageFromDB(k);
+                }
+                await showNotice('No se pudieron guardar las imágenes adicionales en IndexedDB.', 'Error al guardar');
+                pendingAddWorkId = null;
+                return;
+            }
+
+            targetWork.imageKeys.push(...newKeys);
+
+            if (!saveToStorage()) {
+                targetWork.imageKeys.length = prevLen;
+                for (const k of newKeys) {
+                    await deleteImageFromDB(k);
+                }
+                pendingAddWorkId = null;
+                return;
+            }
+
+            cardActivePhoto[targetWork.id] = prevLen;
+            renderGallery();
+
+            if (fsViewer.classList.contains('active')) {
+                const visible = getFullscreenWorks();
+                const vIdx = visible.findIndex(w => w.id === targetWork.id);
+                if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
+                    currentPhotoIndex = prevLen;
+                    updateFullscreenContent();
+                }
+            }
+
+            pendingAddWorkId = null;
+        });
+
+        const replaceInput = document.getElementById('replaceImageInput');
+
+        function triggerReplaceImageByWorkId(workId, photoIdx) {
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const work = works[idx];
+            if (!work.imageKeys.length) return;
+            const safePhotoIdx = Math.max(0, Math.min(photoIdx, work.imageKeys.length - 1));
+            pendingReplaceTarget = { workId, photoIdx: safePhotoIdx };
+            replaceInput.value = '';
+            replaceInput.click();
+        }
+
+        replaceInput.addEventListener('change', async function(e) {
+            if (!e.target.files.length || !pendingReplaceTarget) return;
+            const { workId, photoIdx } = pendingReplaceTarget;
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const targetWork = works[idx];
+            const oldKey = targetWork.imageKeys[photoIdx];
+            if (!oldKey) return;
+
+            const processed = await processFilesList(e.target.files);
+            if (!processed.length) return;
+
+            const newKey = generateImageKey(targetWork.id, photoIdx);
+            try {
+                await putImageBlobInDB(newKey, processed[0].blob);
+                getOrCreateObjectUrl(newKey, processed[0].blob);
+            } catch (dbErr) {
+                await showNotice('No se pudo guardar la imagen de reemplazo en IndexedDB.', 'Error al guardar');
+                pendingReplaceTarget = null;
+                return;
+            }
+
+            targetWork.imageKeys[photoIdx] = newKey;
+
+            if (!saveToStorage()) {
+                targetWork.imageKeys[photoIdx] = oldKey;
+                await deleteImageFromDB(newKey);
+                pendingReplaceTarget = null;
+                return;
+            }
+
+            await deleteImageFromDB(oldKey);
+            cardActivePhoto[targetWork.id] = photoIdx;
+            renderGallery();
+
+            if (fsViewer.classList.contains('active')) {
+                const visible = getFullscreenWorks();
+                const vIdx = visible.findIndex(w => w.id === targetWork.id);
+                if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
+                    currentPhotoIndex = photoIdx;
+                    updateFullscreenContent();
+                }
+            }
+
+            pendingReplaceTarget = null;
+        });
+
+        function selectCardPhoto(workId, photoIdx) {
+            cardActivePhoto[workId] = photoIdx;
+            renderGallery();
+        }
+
+        async function deleteWorkById(workId) {
+            const target = works.find(w => w.id === workId);
+            const label = target?.name ? `"${target.name}"` : 'este proceso';
+            const confirmed = await showConfirm(
+                `¿Deseas eliminar por completo la tarjeta de ${label}?\n\nEsta acción no se puede deshacer.`,
+                'Eliminar tarjeta'
+            );
+            if (!confirmed) return;
+
+            const keysToRemove = target ? [...(target.imageKeys || [])] : [];
+            works = works.filter(w => w.id !== workId);
+            delete cardActivePhoto[workId];
+            delete collapsedCards[workId];
+            if (unstackedPresenterInAll && !works.some(w => w.presenter === unstackedPresenterInAll)) {
+                unstackedPresenterInAll = null;
+            }
+            saveToStorage();
+            for (const k of keysToRemove) {
+                await deleteImageFromDB(k);
+            }
+            renderGallery();
+        }
+
+        async function deleteCardPhotoById(workId, photoIdx) {
+            const idx = findWorkIndexById(workId);
+            if (idx === -1) return;
+            const work = works[idx];
+
+            if (work.imageKeys.length <= 1) {
+                await deleteWorkById(work.id);
+                return;
+            }
+
+            const confirmed = await showConfirm(
+                '¿Deseas eliminar la imagen seleccionada de este proceso?\n\nEsta acción no se puede deshacer.',
+                'Eliminar imagen'
+            );
+            if (!confirmed) return;
+
+            const prevKeys = [...work.imageKeys];
+            const removedKey = work.imageKeys[photoIdx];
+            work.imageKeys.splice(photoIdx, 1);
+            if (!saveToStorage()) {
+                work.imageKeys = prevKeys;
+                return;
+            }
+            await deleteImageFromDB(removedKey);
+            cardActivePhoto[work.id] = Math.min(photoIdx, work.imageKeys.length - 1);
+            renderGallery();
+        }
+
+        async function deleteCurrentFullscreenPhoto() {
+            const visible = getFullscreenWorks();
+            const work = visible[currentFsVisibleIndex];
+            if (!work) return;
+
+            if (work.imageKeys.length > 1) {
+                const confirmed = await showConfirm(
+                    '¿Deseas eliminar esta imagen del proceso?\n\nEsta acción no se puede deshacer.',
+                    'Eliminar imagen'
+                );
+                if (!confirmed) return;
+
+                const prevKeys = [...work.imageKeys];
+                const removedKey = work.imageKeys[currentPhotoIndex];
+                work.imageKeys.splice(currentPhotoIndex, 1);
+                if (!saveToStorage()) {
+                    work.imageKeys = prevKeys;
+                    return;
+                }
+                await deleteImageFromDB(removedKey);
+                currentPhotoIndex = Math.min(currentPhotoIndex, work.imageKeys.length - 1);
+                cardActivePhoto[work.id] = currentPhotoIndex;
+                renderGallery();
+                updateFullscreenContent();
+                return;
+            }
+
+            const confirmed = await showConfirm(
+                'Esta es la única imagen del proceso. ¿Deseas eliminar la tarjeta completa del tablero?\n\nEsta acción no se puede deshacer.',
+                'Eliminar tarjeta'
+            );
+            if (!confirmed) return;
+
+            const removedId = work.id;
+            const keysToRemove = [...(work.imageKeys || [])];
+            works = works.filter(w => w.id !== removedId);
+            delete cardActivePhoto[removedId];
+            delete collapsedCards[removedId];
+            if (unstackedPresenterInAll && !works.some(w => w.presenter === unstackedPresenterInAll)) {
+                unstackedPresenterInAll = null;
+            }
+            saveToStorage();
+            for (const k of keysToRemove) {
+                await deleteImageFromDB(k);
+            }
+            renderGallery();
+
+            const remaining = getFullscreenWorks();
+            if (!remaining.length) {
+                closeFullscreen();
+                return;
+            }
+            currentFsVisibleIndex = currentFsVisibleIndex % remaining.length;
+            currentPhotoIndex = 0;
+            updateFullscreenContent();
+        }
+
+        function renderWorkCardHtml(work, vIdx, totalInGroup, isSinglePresenterList) {
+            const totalPhotos = work.imageKeys.length;
+            const activeIdx = Math.min(cardActivePhoto[work.id] || 0, Math.max(0, totalPhotos - 1));
+            const mainImg = getWorkImageSrc(work, activeIdx);
+            const collapsed = isCardCollapsed(work.id);
+            const thumbsHtml = totalPhotos > 1
+                ? `<div class="thumbs-strip">
+                    ${work.imageKeys.map((_, pIdx) => `
+                        <img src="${getWorkImageSrc(work, pIdx)}"
+                             class="thumb-item ${pIdx === activeIdx ? 'active' : ''}"
+                             alt="Miniatura ${pIdx + 1}"
+                             onclick="selectCardPhoto(${work.id}, ${pIdx})">
+                    `).join('')}
+                   </div>`
+                : '';
+
+            const deletePhotoBtnHtml = totalPhotos > 1
+                ? `<button class="btn btn-danger btn-xs" onclick="deleteCardPhotoById(${work.id}, ${activeIdx})">
+                    Eliminar foto
+                   </button>`
+                : '';
+
+            const isFirst = vIdx === 0;
+            const isLast = vIdx === totalInGroup - 1;
+            const fsClickArg = isSinglePresenterList
+                ? `openFullscreen(${vIdx}, ${activeIdx})`
+                : `openFullscreenForWorkId(${work.id}, ${activeIdx})`;
+
+            return `
+                <article class="work-card ${collapsed ? 'collapsed' : ''}"
+                         draggable="true"
+                         ondragstart="handleDragStart(event, ${work.id})"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleDrop(event, ${work.id})"
+                         ondragend="handleDragEnd(event)">
+                    <div class="card-order-bar" title="Arrastra para reordenar o usa las flechas">
+                        <span class="order-index">#${vIdx + 1} · Arrastrar</span>
+                        <div class="order-btns">
+                            <button type="button" class="btn-order" onclick="toggleSingleCardCollapse(${work.id})" title="${collapsed ? 'Expandir tarjeta' : 'Recoger tarjeta'}">${collapsed ? '&#9656;' : '&#9662;'}</button>
+                            <button type="button" class="btn-order" ${isFirst ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, -1)" title="Mover antes">&larr;</button>
+                            <button type="button" class="btn-order" ${isLast ? 'disabled' : ''} onclick="moveWorkOrderById(${work.id}, 1)" title="Mover después">&rarr;</button>
+                        </div>
+                    </div>
+                    <div class="card-image-wrapper" onclick="${fsClickArg}">
+                        <img src="${mainImg}" alt="${escapeHtml(work.name)}">
+                        <span class="photo-count-pill">${activeIdx + 1} / ${totalPhotos}</span>
+                        <span class="fullscreen-hint">Pantalla completa</span>
+                        <div class="collapsed-title-overlay">${escapeHtml(work.name)}</div>
+                    </div>
+                    ${thumbsHtml}
+                    <div class="card-content">
+                        <div class="badges-row">
+                            <span class="badge badge-presenter">${escapeHtml(work.presenter)}</span>
+                            <span class="badge badge-id">ID: ${escapeHtml(work.code)}</span>
+                            <span class="badge badge-role">${escapeHtml(work.role)}</span>
+                            <span class="badge badge-type">${escapeHtml(normalizeWorkType(work.type))}</span>
+                        </div>
+                        <h3 class="card-title">${escapeHtml(work.name)}</h3>
+                        <p class="card-events">${escapeHtml(work.events)}</p>
+                        <div class="card-footer">
+                            <button class="btn btn-outline btn-xs" onclick="${fsClickArg}">
+                                Pantalla completa
+                            </button>
+                            <button class="btn btn-outline btn-xs" onclick="openEditModalByWorkId(${work.id})">
+                                Editar texto
+                            </button>
+                            <button class="btn btn-outline btn-xs" onclick="triggerReplaceImageByWorkId(${work.id}, ${activeIdx})">
+                                Reemplazar imagen
+                            </button>
+                            <button class="btn btn-outline btn-xs" onclick="triggerAddImagesByWorkId(${work.id})">
+                                + Cargar más imágenes
+                            </button>
+                            ${deletePhotoBtnHtml}
+                            <button class="btn btn-danger btn-xs" onclick="deleteWorkById(${work.id})" title="Eliminar tarjeta completa (esta acción no se puede deshacer)">
+                                Eliminar tarjeta
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function openFullscreenForWorkId(workId, photoIdx = 0) {
+            const work = works.find(w => w.id === workId);
+            if (!work) return;
+            if (tourLayer.classList.contains('active')) {
+                endTour();
+            }
+            fsPresenterLock = work.presenter;
+            const presenterWorks = getFullscreenWorks();
+            currentFsVisibleIndex = Math.max(0, presenterWorks.findIndex(w => w.id === work.id));
+            currentPhotoIndex = photoIdx;
+            resetFsZoom();
+            updateFullscreenContent();
+            fsViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            enterBrowserFullscreen();
+            resetInactivityTimer();
+        }
+
+        function escapeJsAttr(str) {
+            return String(str || '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderGroupedPresenterStacks() {
+            const grid = document.getElementById('galleryGrid');
+            grid.className = 'presenter-stacks-grid';
+
+            const groupedPresenters = presenters.filter(p => works.some(w => w.presenter === p));
+
+            grid.innerHTML = groupedPresenters.map((presenterName, pIdx) => {
+                const pWorks = works.filter(w => w.presenter === presenterName);
+                const isUnstacked = unstackedPresenterInAll === presenterName;
+                const leadWork = pWorks[0];
+                const leadActivePhoto = Math.min(cardActivePhoto[leadWork.id] || 0, Math.max(0, leadWork.imageKeys.length - 1));
+                const coverSrc = getWorkImageSrc(leadWork, leadActivePhoto);
+                const jsArg = escapeJsAttr(presenterName);
+
+                if (!isUnstacked) {
+                    return `
+                        <section class="presenter-stack-group" data-presenter="${escapeHtml(presenterName)}">
+                            <div class="stack-deck-card" onclick="togglePresenterStack('${jsArg}')" title="Haz clic para desapilar las tarjetas de ${escapeHtml(presenterName)}">
+                                <div class="stack-deck-header">
+                                    <span>Pila #${pIdx + 1} · Apilada</span>
+                                    <span>${pWorks.length} ${pWorks.length === 1 ? 'proceso' : 'procesos'}</span>
+                                </div>
+                                <div class="stack-deck-cover">
+                                    <img src="${coverSrc}" alt="${escapeHtml(presenterName)}">
+                                    <span class="stack-count-tag">Mazo de ${pWorks.length}</span>
+                                    <div class="stack-deck-overlay">
+                                        <div class="stack-deck-presenter">${escapeHtml(presenterName)}</div>
+                                        <div class="stack-deck-sub">${escapeHtml(leadWork.name || leadWork.code || 'Presentación')}</div>
+                                    </div>
+                                </div>
+                                <div class="stack-deck-footer">
+                                    <button type="button" class="btn btn-primary btn-xs" onclick="event.stopPropagation(); togglePresenterStack('${jsArg}')">
+                                        Desapilar
+                                    </button>
+                                    <button type="button" class="btn btn-outline btn-xs" onclick="event.stopPropagation(); openFullscreenForPresenter('${jsArg}')">
+                                        Pantalla completa
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    `;
+                }
+
+                return `
+                    <section class="presenter-stack-group is-unstacked" data-presenter="${escapeHtml(presenterName)}">
+                        <div class="unstacked-banner">
+                            <div class="unstacked-banner-title">
+                                <span>Pila #${pIdx + 1} · ${escapeHtml(presenterName)} (${pWorks.length} ${pWorks.length === 1 ? 'proceso' : 'procesos'} desapilados)</span>
+                            </div>
+                            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline btn-xs" onclick="openFullscreenForPresenter('${jsArg}')">
+                                    Pantalla completa
+                                </button>
+                                <button type="button" class="btn btn-primary btn-xs" onclick="stackAllPresenters()">
+                                    Apilar presentador
+                                </button>
+                            </div>
+                        </div>
+                        <div class="unstacked-cards-grid">
+                            ${pWorks.map((w, idx) => renderWorkCardHtml(w, idx, pWorks.length, false)).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('galleryGrid');
+            const emptyState = document.getElementById('emptyState');
+            const emptyActionBtn = document.getElementById('emptyActionBtn');
+            const counter = document.getElementById('workCounter');
+            const visible = getVisibleWorks();
+
+            updateCompactToggleButton();
+            updateClearAllButton();
+
+            if (!selectedPresenter) {
+                grid.className = 'gallery-grid';
+                counter.textContent = `Sin selección · ${works.length} en total`;
+                openFormBtn.disabled = true;
+                emptyState.style.display = 'block';
+                emptyActionBtn.style.display = 'none';
+                document.getElementById('emptyTitle').textContent = 'Seleccione su nombre';
+                document.getElementById('emptyDesc').textContent = 'Elige tu nombre en la barra superior para administrar o cargar tus procesos (máximo 15 por presentador), o selecciona "Todos" para revisar el tablero completo.';
+                grid.innerHTML = '';
+                return;
+            }
+
+            emptyActionBtn.style.display = 'inline-flex';
+
+            if (selectedPresenter === 'ALL') {
+                counter.textContent = `${works.length} / ${MAX_WORKS_PER_PRESENTER * presenters.length} procesos (${presenters.length} pres.)`;
+                openFormBtn.disabled = presenters.every(p => getPresenterWorkCount(p) >= MAX_WORKS_PER_PRESENTER);
+            } else {
+                counter.textContent = `${visible.length} / ${MAX_WORKS_PER_PRESENTER} procesos (${selectedPresenter})`;
+                openFormBtn.disabled = visible.length >= MAX_WORKS_PER_PRESENTER;
+            }
+
+            if (visible.length === 0) {
+                grid.className = 'gallery-grid';
+                emptyState.style.display = 'block';
+                document.getElementById('emptyTitle').textContent = selectedPresenter === 'ALL'
+                    ? 'Tablero sin registros cargados'
+                    : `Sin procesos cargados para ${selectedPresenter}`;
+                document.getElementById('emptyDesc').textContent = selectedPresenter === 'ALL'
+                    ? 'Comienza agregando fotografías y detalles de acontecimientos (máximo 15 registros por presentador).'
+                    : `Agrega los procesos correspondientes a ${selectedPresenter} (máximo ${MAX_WORKS_PER_PRESENTER} registros).`;
+                grid.innerHTML = '';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            if (selectedPresenter === 'ALL') {
+                renderGroupedPresenterStacks();
+                return;
+            }
+
+            grid.className = 'gallery-grid';
+            grid.innerHTML = visible.map((work, vIdx) => renderWorkCardHtml(work, vIdx, visible.length, true)).join('');
+        }
+
+        // --- Pantalla Completa ---
+        const fsViewer = document.getElementById('fullscreenViewer');
+        const fsOverlay = document.getElementById('fsOverlayUI');
+        const fsImage = document.getElementById('fsImage');
+        const fsImageStage = document.getElementById('fsImageStage');
+
+        function applyFsTransform() {
+            fsImage.style.transform = `translate(${fsPanX}px, ${fsPanY}px) scale(${fsZoom})`;
+            fsImage.style.cursor = fsZoom > 1 ? (isFsPanning ? 'grabbing' : 'grab') : 'default';
+            document.getElementById('fsZoomLevel').textContent = `${Math.round(fsZoom * 100)}%`;
+            document.getElementById('fsZoomOutBtn').disabled = fsZoom <= FS_MIN_ZOOM;
+            document.getElementById('fsZoomInBtn').disabled = fsZoom >= FS_MAX_ZOOM;
+        }
+
+        function resetFsZoom() {
+            fsZoom = 1;
+            fsPanX = 0;
+            fsPanY = 0;
+            isFsPanning = false;
+            fsImage.classList.remove('is-panning');
+            applyFsTransform();
+        }
+
+        function changeFsZoom(delta) {
+            const nextZoom = Math.min(FS_MAX_ZOOM, Math.max(FS_MIN_ZOOM, Number((fsZoom + delta).toFixed(2))));
+            if (nextZoom === fsZoom) return;
+            fsZoom = nextZoom;
+            if (fsZoom === 1) {
+                fsPanX = 0;
+                fsPanY = 0;
+            }
+            applyFsTransform();
+            showOverlayAndResetTimer();
+        }
+
+        function panFsImage(dx, dy) {
+            if (fsZoom <= 1) return;
+            const maxOffsetX = Math.round((window.innerWidth * (fsZoom - 1)) * 0.65);
+            const maxOffsetY = Math.round((window.innerHeight * (fsZoom - 1)) * 0.65);
+            fsPanX = Math.max(-maxOffsetX, Math.min(maxOffsetX, fsPanX + dx));
+            fsPanY = Math.max(-maxOffsetY, Math.min(maxOffsetY, fsPanY + dy));
+            applyFsTransform();
+            showOverlayAndResetTimer();
+        }
+
+        fsImageStage.addEventListener('wheel', (e) => {
+            if (!fsViewer.classList.contains('active')) return;
+            e.preventDefault();
+            const step = e.deltaY < 0 ? 0.25 : -0.25;
+            changeFsZoom(step);
+        }, { passive: false });
+
+        fsImageStage.addEventListener('mousedown', (e) => {
+            if (fsZoom <= 1 || e.button !== 0) return;
+            e.preventDefault();
+            isFsPanning = true;
+            panStartX = e.clientX - fsPanX;
+            panStartY = e.clientY - fsPanY;
+            fsImage.classList.add('is-panning');
+            applyFsTransform();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isFsPanning) return;
+            fsPanX = e.clientX - panStartX;
+            fsPanY = e.clientY - panStartY;
+            applyFsTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isFsPanning) return;
+            isFsPanning = false;
+            fsImage.classList.remove('is-panning');
+            applyFsTransform();
+        });
+
+        function enterBrowserFullscreen() {
+            if (document.fullscreenElement) return;
+            const req = fsViewer.requestFullscreen
+                || fsViewer.webkitRequestFullscreen
+                || fsViewer.msRequestFullscreen;
+            if (req) {
+                Promise.resolve(req.call(fsViewer)).catch(() => {});
+            }
+        }
+
+        function exitBrowserFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) return;
+            const exit = document.exitFullscreen
+                || document.webkitExitFullscreen
+                || document.msExitFullscreen;
+            if (exit) {
+                Promise.resolve(exit.call(document)).catch(() => {});
+            }
+        }
+
+        function openFullscreen(visibleIdx, photoIdx = 0) {
+            if (tourLayer.classList.contains('active')) {
+                endTour();
+            }
+            const visible = getVisibleWorks();
+            const clickedWork = visible[visibleIdx];
+            if (!clickedWork) return;
+
+            if (selectedPresenter === 'ALL') {
+                fsPresenterLock = clickedWork.presenter;
+                const presenterWorks = getFullscreenWorks();
+                currentFsVisibleIndex = Math.max(0, presenterWorks.findIndex(w => w.id === clickedWork.id));
+            } else {
+                fsPresenterLock = selectedPresenter;
+                currentFsVisibleIndex = visibleIdx;
+            }
+
+            currentPhotoIndex = photoIdx;
+            resetFsZoom();
+            updateFullscreenContent();
+            fsViewer.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            enterBrowserFullscreen();
+            resetInactivityTimer();
+        }
+
+        function closeFullscreen() {
+            fsPresenterLock = null;
+            resetFsZoom();
+            fsViewer.classList.remove('active');
+            document.body.style.overflow = '';
+            clearTimeout(inactivityTimer);
+            exitBrowserFullscreen();
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement && fsViewer.classList.contains('active')) {
+                fsPresenterLock = null;
+                resetFsZoom();
+                fsViewer.classList.remove('active');
+                document.body.style.overflow = '';
+                clearTimeout(inactivityTimer);
+            }
+        });
+
+        function selectFullscreenPhoto(photoIdx) {
+            const visible = getFullscreenWorks();
+            const work = visible[currentFsVisibleIndex];
+            if (!work || !work.imageKeys.length) return;
+            const safeIdx = Math.max(0, Math.min(photoIdx, work.imageKeys.length - 1));
+            currentPhotoIndex = safeIdx;
+            cardActivePhoto[work.id] = safeIdx;
+            renderGallery();
+            updateFullscreenContent();
+        }
+
+        function renderFullscreenThumbnails(work) {
+            const strip = document.getElementById('fsThumbsStrip');
+            if (!strip) return;
+            if (!work || !work.imageKeys || work.imageKeys.length <= 1) {
+                strip.innerHTML = '';
+                return;
+            }
+
+            strip.innerHTML = work.imageKeys.map((_, idx) => `
+                <button type="button"
+                        class="fs-thumb-btn ${idx === currentPhotoIndex ? 'active' : ''}"
+                        onclick="selectFullscreenPhoto(${idx})"
+                        title="Ir a foto ${idx + 1} de ${work.imageKeys.length}"
+                        aria-label="Foto ${idx + 1} de ${work.imageKeys.length}">
+                    <img src="${getWorkImageSrc(work, idx)}" alt="Miniatura ${idx + 1}">
+                    <span class="fs-thumb-num">${idx + 1}</span>
+                </button>
+            `).join('');
+
+            const activeThumb = strip.querySelector('.fs-thumb-btn.active');
+            if (activeThumb) {
+                activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        function updateFullscreenContent() {
+            const visible = getFullscreenWorks();
+            const work = visible[currentFsVisibleIndex];
+            if (!work || !work.imageKeys.length) return;
+
+            resetFsZoom();
+            currentPhotoIndex = Math.max(0, Math.min(currentPhotoIndex, work.imageKeys.length - 1));
+            fsImage.src = getWorkImageSrc(work, currentPhotoIndex);
+            document.getElementById('fsTitle').textContent = work.name;
+            document.getElementById('fsEvents').textContent = work.events;
+            document.getElementById('fsBadgePresenter').textContent = work.presenter;
+            document.getElementById('fsBadgeId').textContent = `ID: ${work.code}`;
+            document.getElementById('fsBadgeRole').textContent = work.role;
+            document.getElementById('fsBadgeType').textContent = normalizeWorkType(work.type);
+            document.getElementById('fsCounter').textContent =
+                `Proceso ${currentFsVisibleIndex + 1} / ${visible.length} · Foto ${currentPhotoIndex + 1} / ${work.imageKeys.length}`;
+
+            renderFullscreenThumbnails(work);
+            showOverlayAndResetTimer();
+        }
+
+        function navigateFullscreen(step) {
+            const visible = getFullscreenWorks();
+            if (!visible.length) return;
+            const currentWork = visible[currentFsVisibleIndex];
+            const nextPhoto = currentPhotoIndex + step;
+
+            if (nextPhoto >= 0 && nextPhoto < currentWork.imageKeys.length) {
+                currentPhotoIndex = nextPhoto;
+                updateFullscreenContent();
+                return;
+            }
+
+            if (step > 0) {
+                const nextWorkIdx = currentFsVisibleIndex + 1;
+                if (nextWorkIdx < visible.length) {
+                    currentFsVisibleIndex = nextWorkIdx;
+                    currentPhotoIndex = 0;
+                    updateFullscreenContent();
+                } else {
+                    closeFullscreen();
+                }
+                return;
+            }
+
+            const prevWorkIdx = currentFsVisibleIndex - 1;
+            if (prevWorkIdx >= 0) {
+                currentFsVisibleIndex = prevWorkIdx;
+                currentPhotoIndex = visible[currentFsVisibleIndex].imageKeys.length - 1;
+                updateFullscreenContent();
+            }
+        }
+
+        function showOverlayAndResetTimer() {
+            fsOverlay.classList.remove('faded');
+            resetInactivityTimer();
+        }
+
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            inactivityTimer = setTimeout(() => {
+                if (fsViewer.classList.contains('active')) {
+                    fsOverlay.classList.add('faded');
+                }
+            }, 3500);
+        }
+
+        fsViewer.addEventListener('mousemove', () => {
+            if (fsViewer.classList.contains('active')) {
+                showOverlayAndResetTimer();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (tourLayer.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    endTour();
+                } else if (e.key === 'ArrowRight') {
+                    nextTourStep();
+                } else if (e.key === 'ArrowLeft') {
+                    prevTourStep();
+                }
+                return;
+            }
+
+            if (!fsViewer.classList.contains('active')) return;
+            showOverlayAndResetTimer();
+
+            if (e.key === 'Escape') {
+                closeFullscreen();
+            } else if (e.key === 'ArrowRight') {
+                if (fsZoom > 1) {
+                    e.preventDefault();
+                    panFsImage(-FS_PAN_STEP, 0);
+                } else {
+                    navigateFullscreen(1);
+                }
+            } else if (e.key === 'ArrowLeft') {
+                if (fsZoom > 1) {
+                    e.preventDefault();
+                    panFsImage(FS_PAN_STEP, 0);
+                } else {
+                    navigateFullscreen(-1);
+                }
+            } else if (e.key === 'ArrowUp') {
+                if (fsZoom > 1) {
+                    e.preventDefault();
+                    panFsImage(0, FS_PAN_STEP);
+                }
+            } else if (e.key === 'ArrowDown') {
+                if (fsZoom > 1) {
+                    e.preventDefault();
+                    panFsImage(0, -FS_PAN_STEP);
+                }
+            } else if (e.key === '+' || e.key === '=') {
+                changeFsZoom(0.25);
+            } else if (e.key === '-') {
+                changeFsZoom(-0.25);
+            } else if (e.key === '0') {
+                resetFsZoom();
+            }
+        });
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
