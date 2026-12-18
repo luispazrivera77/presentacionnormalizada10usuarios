@@ -1860,7 +1860,7 @@
             {
                 targetId: 'presenterSelect',
                 title: '2. Selecciona tu nombre (o Todos)',
-                text: 'Elige tu nombre para ver o cargar tus procesos (hasta 15 por presentador) e iniciar el cronómetro automático, o selecciona <strong>Todos</strong> para revisar las pilas.'
+                text: 'Elige tu nombre para ver o cargar tus procesos (hasta 15 por presentador) e iniciar el cronómetro automático si ya tienes procesos cargados, o selecciona <strong>Todos</strong> para revisar las pilas.'
             },
             {
                 targetId: 'openFormBtn',
@@ -2043,7 +2043,7 @@
         }
 
         function startPresenterTimer(presenterName, nowMs = Date.now()) {
-            if (!presenterName || presenterName === 'ALL') {
+            if (!presenterName || presenterName === 'ALL' || getPresenterWorkCount(presenterName) === 0) {
                 stopActivePresenterTimer(nowMs);
                 return;
             }
@@ -2060,6 +2060,12 @@
             updateTimerBadge();
         }
 
+        function syncPresenterTimerWithWorks(nowMs = Date.now()) {
+            if (activeTimerPresenter && getPresenterWorkCount(activeTimerPresenter) === 0) {
+                stopActivePresenterTimer(nowMs);
+            }
+        }
+
         function handlePresenterSelectionChange(newSelection) {
             const nowMs = Date.now();
             if (activeTimerPresenter && activeTimerPresenter !== newSelection) {
@@ -2068,10 +2074,10 @@
             selectedPresenter = newSelection;
             unstackedPresenterInAll = null;
 
-            if (newSelection && newSelection !== 'ALL') {
+            if (newSelection && newSelection !== 'ALL' && getPresenterWorkCount(newSelection) > 0) {
                 startPresenterTimer(newSelection, nowMs);
             } else {
-                updateTimerBadge();
+                stopActivePresenterTimer(nowMs);
             }
             renderGallery();
         }
@@ -2202,9 +2208,12 @@
             );
             if (!confirmed) return;
             presentationLogs = {};
-            if (activeTimerPresenter) {
+            if (activeTimerPresenter && getPresenterWorkCount(activeTimerPresenter) > 0) {
                 activeTimerStartMs = Date.now();
                 ensurePresenterLogEntry(activeTimerPresenter);
+            } else {
+                activeTimerPresenter = null;
+                activeTimerStartMs = null;
             }
             savePresentationTimings();
             updateTimerBadge();
@@ -2725,6 +2734,7 @@
             savePresenters();
             saveToStorage();
             syncPresenterSelectors();
+            syncPresenterTimerWithWorks();
             updateTimerBadge();
             renderGallery();
             closeNamesModal();
@@ -2959,6 +2969,9 @@
                     works = prevWorks;
                     return;
                 }
+                if (selectedPresenter && selectedPresenter !== 'ALL' && getPresenterWorkCount(selectedPresenter) > 0 && !activeTimerPresenter) {
+                    startPresenterTimer(selectedPresenter, Date.now());
+                }
                 renderGallery();
                 await showNotice(`Se importaron ${addedCount} proceso(s).`, 'Importación completada');
             } catch (err) {
@@ -2994,6 +3007,7 @@
                 unstackedPresenterInAll = null;
             }
             saveToStorage();
+            syncPresenterTimerWithWorks(Date.now());
 
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
@@ -3246,6 +3260,7 @@
                     works[idx] = backup;
                     return;
                 }
+                syncPresenterTimerWithWorks(Date.now());
                 renderGallery();
                 if (fsViewer.classList.contains('active')) {
                     updateFullscreenContent();
@@ -3307,6 +3322,9 @@
                 document.getElementById('presenterSelect').value = presenter;
                 handlePresenterSelectionChange(presenter);
             } else {
+                if (selectedPresenter === presenter && !activeTimerPresenter) {
+                    startPresenterTimer(presenter, Date.now());
+                }
                 renderGallery();
             }
             closeModal();
@@ -3457,6 +3475,7 @@
                 unstackedPresenterInAll = null;
             }
             saveToStorage();
+            syncPresenterTimerWithWorks(Date.now());
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
             }
@@ -3533,6 +3552,7 @@
                 unstackedPresenterInAll = null;
             }
             saveToStorage();
+            syncPresenterTimerWithWorks(Date.now());
             for (const k of keysToRemove) {
                 await deleteImageFromDB(k);
             }
