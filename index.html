@@ -1597,7 +1597,7 @@
             <button class="btn btn-outline" id="toggleCompactBtn" title="Recoger o expandir todas las tarjetas de procesos">Recoger tarjetas</button>
             <button class="btn btn-guide-trigger" id="startTourBtn" title="Iniciar guía paso a paso con burbujas indicadoras">Guía</button>
             <button class="btn btn-outline" id="exportJsonBtn" title="Descargar respaldo de procesos en archivo .json">Exportar</button>
-            <button class="btn btn-outline" id="importJsonBtn" title="Cargar procesos desde un archivo .json">Importar</button>
+            <button class="btn btn-outline" id="importJsonBtn" title="Importar un .json nuevo: elimina el anterior y reinicia el reloj a cero">Importar</button>
             <button class="btn btn-outline" id="openNamesBtn" title="Asignar o editar nombres de los 10 presentadores">Nombres</button>
             <button class="btn btn-danger" id="clearAllWorksBtn" title="Borrar todas las presentaciones (esta acción no se puede deshacer)">Borrar todo</button>
             <button class="btn btn-primary" id="openFormBtn">+ Cargar proceso</button>
@@ -1884,8 +1884,8 @@
             },
             {
                 targetId: 'importJsonBtn',
-                title: '7. Importa en el PC de presentación',
-                text: 'En el computador donde se realizará la exposición, pulsa <strong>Importar</strong> y selecciona el archivo <code>.json</code> para incorporar los procesos al tablero.'
+                title: '7. Importa el .json del evento',
+                text: 'Pulsa <strong>Importar</strong> para cargar un nuevo <code>.json</code>: se eliminará el contenido anterior del evento y el reloj volverá a cero.'
             }
         ];
 
@@ -2040,6 +2040,19 @@
             activeTimerPresenter = null;
             activeTimerStartMs = null;
             updateTimerBadge();
+        }
+
+        function resetAllTimersToZero(restartForSelectedIfHasWorks = false, nowMs = Date.now()) {
+            presentationLogs = {};
+            activeTimerPresenter = null;
+            activeTimerStartMs = null;
+            savePresentationTimings();
+
+            if (restartForSelectedIfHasWorks && selectedPresenter && selectedPresenter !== 'ALL' && getPresenterWorkCount(selectedPresenter) > 0) {
+                startPresenterTimer(selectedPresenter, nowMs);
+            } else {
+                updateTimerBadge();
+            }
         }
 
         function startPresenterTimer(presenterName, nowMs = Date.now()) {
@@ -2207,16 +2220,7 @@
                 'Borrar registro de tiempos'
             );
             if (!confirmed) return;
-            presentationLogs = {};
-            if (activeTimerPresenter && getPresenterWorkCount(activeTimerPresenter) > 0) {
-                activeTimerStartMs = Date.now();
-                ensurePresenterLogEntry(activeTimerPresenter);
-            } else {
-                activeTimerPresenter = null;
-                activeTimerStartMs = null;
-            }
-            savePresentationTimings();
-            updateTimerBadge();
+            resetAllTimersToZero(true, Date.now());
             renderTimingsModalContent();
         }
 
@@ -2917,6 +2921,7 @@
             importJsonInput.click();
         });
 
+        // Importa un nuevo .json: elimina el existente del evento y reinicia el reloj a cero
         importJsonInput.addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -2928,16 +2933,23 @@
                     return;
                 }
 
-                const prevWorks = [...works];
-                let addedCount = 0;
+                const presenterCounts = new Map();
+                const preparedWorks = [];
+                const newlyCreatedKeys = [];
+                let skippedOverLimit = 0;
 
                 for (const raw of imported) {
                     const pres = normalizePresenter(raw.presenter || raw.inspector);
-                    if (getPresenterWorkCount(pres) >= MAX_WORKS_PER_PRESENTER) continue;
                     const rawImgs = Array.isArray(raw.images) ? raw.images : (raw.image ? [raw.image] : []);
                     if (!rawImgs.length) continue;
 
-                    const workId = Date.now() + Math.floor(Math.random() * 100000) + addedCount;
+                    const count = presenterCounts.get(pres) || 0;
+                    if (count >= MAX_WORKS_PER_PRESENTER) {
+                        skippedOverLimit++;
+                        continue;
+                    }
+
+                    const workId = Date.now() + Math.floor(Math.random() * 100000) + preparedWorks.length;
                     const imageKeys = [];
 
                     for (let i = 0; i < rawImgs.length; i++) {
@@ -2947,12 +2959,14 @@
                             await putImageBlobInDB(key, blob);
                             getOrCreateObjectUrl(key, blob);
                             imageKeys.push(key);
+                            newlyCreatedKeys.push(key);
                         }
                     }
 
                     if (!imageKeys.length) continue;
 
-                    works.push({
+                    presenterCounts.set(pres, count + 1);
+                    preparedWorks.push({
                         id: workId,
                         presenter: pres,
                         name: String(raw.name || '').trim(),
@@ -2962,18 +2976,68 @@
                         events: String(raw.events || '').trim(),
                         imageKeys
                     });
-                    addedCount++;
                 }
+
+                if (preparedWorks.length === 0) {
+                    for (const k of newlyCreatedKeys) {
+                        await deleteImageFromDB(k);
+                    }
+                    await showNotice('El archivo no contiene procesos válidos con imágenes para importar.', 'Sin cambios');
+                    return;
+                }
+
+                if (works.length > 0 || Object.keys(presentationLogs).length > 0 || activeTimerPresenter) {
+                    const confirmed = await showConfirm(
+                        `Importar "${file.name}" eliminará las ${works.length} presentación(es) cargadas actualmente y reiniciará el reloj a cero.\n\n¿Deseas continuar?`,
+                        'Reemplazar evento actual',
+                        true
+                    );
+                    if (!confirmed) {
+                        for (const k of newlyCreatedKeys) {
+                            await deleteImageFromDB(k);
+                        }
+                        return;
+                    }
+                }
+
+                const oldKeysToDelete = [];
+                works.forEach(w => {
+                    (w.imageKeys || []).forEach(k => oldKeysToDelete.push(k));
+                });
+
+                const prevWorks = works;
+                works = preparedWorks;
+                cardActivePhoto = {};
+                collapsedCards = {};
+                unstackedPresenterInAll = null;
 
                 if (!saveToStorage()) {
                     works = prevWorks;
+                    for (const k of newlyCreatedKeys) {
+                        await deleteImageFromDB(k);
+                    }
                     return;
                 }
-                if (selectedPresenter && selectedPresenter !== 'ALL' && getPresenterWorkCount(selectedPresenter) > 0 && !activeTimerPresenter) {
-                    startPresenterTimer(selectedPresenter, Date.now());
+
+                for (const k of oldKeysToDelete) {
+                    await deleteImageFromDB(k);
                 }
+
+                resetAllTimersToZero(true, Date.now());
+
+                if (fsViewer.classList.contains('active')) {
+                    closeFullscreen();
+                }
+
                 renderGallery();
-                await showNotice(`Se importaron ${addedCount} proceso(s).`, 'Importación completada');
+
+                const extraMsg = skippedOverLimit > 0
+                    ? ` (se omitieron ${skippedOverLimit} por superar el límite de ${MAX_WORKS_PER_PRESENTER} por presentador)`
+                    : '';
+                await showNotice(
+                    `Se cargó el nuevo evento con ${works.length} proceso(s). El registro anterior fue eliminado y el reloj volvió a cero${extraMsg}.`,
+                    'Importación completada'
+                );
             } catch (err) {
                 await showNotice('No se pudo leer el archivo JSON.', 'Error de lectura');
             }
