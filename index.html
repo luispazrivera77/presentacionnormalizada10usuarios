@@ -1615,9 +1615,12 @@
         </div>
 
         <div class="empty-state" id="emptyState">
-            <h2 id="emptyTitle">Seleccione su nombre</h2>
-            <p id="emptyDesc">Elige tu nombre en la barra superior para ver o cargar tus procesos (máximo 15 registros por presentador), o selecciona "Todos" para revisar el tablero completo.</p>
-            <button class="btn btn-primary" id="emptyActionBtn" onclick="openCreateModal()">+ Cargar primer proceso</button>
+            <h2 id="emptyTitle">Primero asigna los nombres de presentadores</h2>
+            <p id="emptyDesc">Abre <strong>Nombres</strong> para asignar los expositores (10 espacios). Después podrás elegir tu nombre para cargar procesos (máx. 15) o usar <strong>Todos</strong> para ver el tablero.</p>
+            <div style="display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-outline" id="emptyNamesBtn" onclick="openNamesModal()">Configurar nombres</button>
+                <button class="btn btn-primary" id="emptyActionBtn" onclick="openCreateModal()">+ Cargar primer proceso</button>
+            </div>
         </div>
 
         <div class="gallery-grid" id="galleryGrid"></div>
@@ -3149,7 +3152,7 @@
 
         async function openCreateModal() {
             if (!selectedPresenter) {
-                await showNotice('Primero selecciona tu nombre en la lista desplegable superior.', 'Selecciona un presentador');
+                await showNotice('Primero selecciona un presentador en la lista desplegable superior.', 'Selecciona un presentador');
                 document.getElementById('presenterSelect').focus();
                 return;
             }
@@ -3723,6 +3726,7 @@
             const grid = document.getElementById('galleryGrid');
             const emptyState = document.getElementById('emptyState');
             const emptyActionBtn = document.getElementById('emptyActionBtn');
+            const emptyNamesBtn = document.getElementById('emptyNamesBtn');
             const counter = document.getElementById('workCounter');
             const visible = getVisibleWorks();
 
@@ -3730,17 +3734,24 @@
             updateClearAllButton();
 
             if (!selectedPresenter) {
+                const hasCustomNames = presenters.some((name, i) => name !== DEFAULT_PRESENTERS[i]);
                 grid.className = 'gallery-grid';
                 counter.textContent = `Sin selección · ${works.length} en total`;
                 openFormBtn.disabled = true;
                 emptyState.style.display = 'block';
                 emptyActionBtn.style.display = 'none';
-                document.getElementById('emptyTitle').textContent = 'Seleccione su nombre';
-                document.getElementById('emptyDesc').textContent = 'Elige tu nombre en la barra superior para administrar o cargar tus procesos (máximo 15 por presentador), o selecciona "Todos" para revisar el tablero completo.';
+                if (emptyNamesBtn) emptyNamesBtn.style.display = 'inline-flex';
+                document.getElementById('emptyTitle').textContent = hasCustomNames
+                    ? 'Elige un presentador o revisa Todos'
+                    : 'Primero asigna los nombres de presentadores';
+                document.getElementById('emptyDesc').innerHTML = hasCustomNames
+                    ? 'Selecciona tu nombre en la barra superior para administrar o cargar tus procesos (máximo 15 por presentador), o elige <strong>Todos</strong> para ver las pilas.'
+                    : 'Abre <strong>Nombres</strong> para asignar los expositores (10 espacios). Después podrás elegir tu nombre para cargar procesos (máx. 15) o usar <strong>Todos</strong> para ver el tablero.';
                 grid.innerHTML = '';
                 return;
             }
 
+            if (emptyNamesBtn) emptyNamesBtn.style.display = 'none';
             emptyActionBtn.style.display = 'inline-flex';
 
             if (selectedPresenter === 'ALL') {
