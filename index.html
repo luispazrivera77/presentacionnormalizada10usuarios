@@ -1283,11 +1283,50 @@
             object-fit: contain;
             user-select: none;
             transform-origin: center center;
-            transition: transform 0.14s ease-out;
-            will-change: transform;
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+            will-change: transform, opacity;
         }
 
         .fullscreen-viewer img#fsImage.is-panning { transition: none; }
+
+        /* Transiciones consecutivas entre imágenes */
+        .fullscreen-viewer img#fsImage.fx-fade-out {
+            opacity: 0;
+            transform: scale(0.985);
+        }
+        .fullscreen-viewer img#fsImage.fx-fade-in {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .fullscreen-viewer img#fsImage.fx-slide-out-next {
+            opacity: 0;
+            transform: translateX(-8%) scale(0.98);
+        }
+        .fullscreen-viewer img#fsImage.fx-slide-out-prev {
+            opacity: 0;
+            transform: translateX(8%) scale(0.98);
+        }
+        .fullscreen-viewer img#fsImage.fx-slide-prep-next {
+            transition: none;
+            opacity: 0;
+            transform: translateX(8%) scale(0.98);
+        }
+        .fullscreen-viewer img#fsImage.fx-slide-prep-prev {
+            transition: none;
+            opacity: 0;
+            transform: translateX(-8%) scale(0.98);
+        }
+
+        .fullscreen-viewer img#fsImage.fx-zoom-out {
+            opacity: 0;
+            transform: scale(1.12);
+        }
+        .fullscreen-viewer img#fsImage.fx-zoom-prep {
+            transition: none;
+            opacity: 0;
+            transform: scale(0.88);
+        }
 
         .fs-zoom-controls {
             display: inline-flex;
@@ -1798,6 +1837,7 @@
                     ← Volver a la galería de procesos
                 </button>
                 <div class="fs-top-actions">
+                    <span class="fs-slide-counter" id="fsTransitionLabel" title="Los 3 efectos rotan automáticamente en cada cambio">Efecto: Disolver</span>
                     <button type="button" class="btn-fs-action" id="fsToggleTextBtn" onclick="toggleFsCaptionText()" title="Ocultar o mostrar el texto en pantalla completa hasta nuevo aviso (tecla T)">
                         Ocultar texto
                     </button>
@@ -1864,6 +1904,13 @@
         const TOUR_SEEN_KEY = 'tour_burbujas_normalizado_v1';
         const COMPACT_CARDS_KEY = 'tarjetas_compactas_normalizadas_v1';
         const TIMINGS_KEY = 'cronometro_presentaciones_v1';
+
+        const FS_TRANSITION_CYCLE = ['fade', 'slide', 'zoom'];
+        const FS_TRANSITION_NAMES = {
+            fade: 'Disolver',
+            slide: 'Deslizar',
+            zoom: 'Zoom'
+        };
 
         const IDB_NAME = 'PresentacionesDB';
         const IDB_VERSION = 1;
@@ -1935,6 +1982,10 @@
         let autoPilotInterval = null;
         let isAutoPilotActive = false;
         let isFsCaptionHidden = false;
+        let fsTransitionCycleIndex = 0;
+        let fsTransitionEffect = FS_TRANSITION_CYCLE[0];
+        let fsTransitionTimer = null;
+        let fsTransitionSeq = 0;
         let draftImages = [];
         let currentTourStep = 0;
 
@@ -2281,10 +2332,11 @@
             }
             fsPresenterLock = presenterName;
             currentFsVisibleIndex = 0;
+            fsTransitionCycleIndex = 0;
             const firstWork = list[0];
             currentPhotoIndex = Math.min(cardActivePhoto[firstWork.id] || 0, Math.max(0, firstWork.imageKeys.length - 1));
             resetFsZoom();
-            updateFullscreenContent();
+            updateFullscreenContent(false, 0, true);
             fsViewer.classList.add('active');
             document.body.style.overflow = 'hidden';
             enterBrowserFullscreen();
@@ -2455,6 +2507,19 @@
             allCardsCollapsed = localStorage.getItem(COMPACT_CARDS_KEY) === '1';
         }
 
+        function loadFsTransitionPreference() {
+            fsTransitionCycleIndex = 0;
+            fsTransitionEffect = FS_TRANSITION_CYCLE[0];
+            updateFsTransitionLabel();
+        }
+
+        function updateFsTransitionLabel() {
+            const el = document.getElementById('fsTransitionLabel');
+            if (el) {
+                el.textContent = `Efecto: ${FS_TRANSITION_NAMES[fsTransitionEffect] || 'Disolver'}`;
+            }
+        }
+
         function updateCompactToggleButton() {
             const btn = document.getElementById('toggleCompactBtn');
             const visible = getVisibleWorks();
@@ -2550,6 +2615,7 @@
         document.addEventListener('DOMContentLoaded', async () => {
             loadPresenters();
             loadCompactPreference();
+            loadFsTransitionPreference();
             loadPresentationTimings();
             startTimerLoop();
             updateTimerBadge();
@@ -3362,7 +3428,7 @@
                 syncPresenterTimerWithWorks(Date.now());
                 renderGallery();
                 if (fsViewer.classList.contains('active')) {
-                    updateFullscreenContent();
+                    updateFullscreenContent(false, 0, true);
                 }
                 closeModal();
                 return;
@@ -3482,7 +3548,7 @@
                 const vIdx = visible.findIndex(w => w.id === targetWork.id);
                 if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
                     currentPhotoIndex = prevLen;
-                    updateFullscreenContent();
+                    updateFullscreenContent(false, 1, true);
                 }
             }
 
@@ -3545,7 +3611,7 @@
                 const vIdx = visible.findIndex(w => w.id === targetWork.id);
                 if (vIdx !== -1 && vIdx === currentFsVisibleIndex) {
                     currentPhotoIndex = photoIdx;
-                    updateFullscreenContent();
+                    updateFullscreenContent(false, 1, true);
                 }
             }
 
@@ -3610,6 +3676,8 @@
 
         function exitFullscreenForAction() {
             stopFsAutoPilot();
+            clearTimeout(fsTransitionTimer);
+            clearFsTransitionClasses();
             fsPresenterLock = null;
             resetFsZoom();
             fsViewer.classList.remove('active');
@@ -3745,8 +3813,9 @@
             const presenterWorks = getFullscreenWorks();
             currentFsVisibleIndex = Math.max(0, presenterWorks.findIndex(w => w.id === work.id));
             currentPhotoIndex = photoIdx;
+            fsTransitionCycleIndex = 0;
             resetFsZoom();
-            updateFullscreenContent();
+            updateFullscreenContent(false, 0, true);
             fsViewer.classList.add('active');
             document.body.style.overflow = 'hidden';
             enterBrowserFullscreen();
@@ -3900,6 +3969,65 @@
         const fsImage = document.getElementById('fsImage');
         const fsImageStage = document.getElementById('fsImageStage');
 
+        function clearFsTransitionClasses() {
+            fsImage.classList.remove(
+                'fx-fade-out', 'fx-fade-in',
+                'fx-slide-out-next', 'fx-slide-out-prev',
+                'fx-slide-prep-next', 'fx-slide-prep-prev',
+                'fx-zoom-out', 'fx-zoom-prep'
+            );
+        }
+
+        function animateFsImageSwap(nextSrc, direction = 1, onComplete = null) {
+            const seq = ++fsTransitionSeq;
+            clearTimeout(fsTransitionTimer);
+            clearFsTransitionClasses();
+
+            if (!fsImage.getAttribute('src') || fsImage.src === nextSrc) {
+                fsImage.src = nextSrc;
+                if (onComplete) onComplete();
+                return;
+            }
+
+            fsTransitionEffect = FS_TRANSITION_CYCLE[fsTransitionCycleIndex];
+            updateFsTransitionLabel();
+            fsTransitionCycleIndex = (fsTransitionCycleIndex + 1) % FS_TRANSITION_CYCLE.length;
+
+            const outClass = fsTransitionEffect === 'slide'
+                ? (direction < 0 ? 'fx-slide-out-prev' : 'fx-slide-out-next')
+                : fsTransitionEffect === 'zoom'
+                    ? 'fx-zoom-out'
+                    : 'fx-fade-out';
+
+            fsImage.classList.add(outClass);
+
+            fsTransitionTimer = setTimeout(() => {
+                if (seq !== fsTransitionSeq) return;
+                fsImage.src = nextSrc;
+
+                if (fsTransitionEffect === 'slide') {
+                    const prepClass = direction < 0 ? 'fx-slide-prep-prev' : 'fx-slide-prep-next';
+                    fsImage.classList.remove(outClass);
+                    fsImage.classList.add(prepClass);
+                    void fsImage.offsetWidth;
+                    fsImage.classList.remove(prepClass);
+                } else if (fsTransitionEffect === 'zoom') {
+                    fsImage.classList.remove(outClass);
+                    fsImage.classList.add('fx-zoom-prep');
+                    void fsImage.offsetWidth;
+                    fsImage.classList.remove('fx-zoom-prep');
+                } else {
+                    fsImage.classList.remove(outClass);
+                    fsImage.classList.add('fx-fade-in');
+                    setTimeout(() => {
+                        if (seq === fsTransitionSeq) fsImage.classList.remove('fx-fade-in');
+                    }, 380);
+                }
+
+                if (onComplete) onComplete();
+            }, 170);
+        }
+
         function applyFsCaptionVisibility() {
             const caption = document.querySelector('.fs-bottom-caption');
             const btn = document.getElementById('fsToggleTextBtn');
@@ -4026,8 +4154,9 @@
             }
 
             currentPhotoIndex = photoIdx;
+            fsTransitionCycleIndex = 0;
             resetFsZoom();
-            updateFullscreenContent();
+            updateFullscreenContent(false, 0, true);
             fsViewer.classList.add('active');
             document.body.style.overflow = 'hidden';
             enterBrowserFullscreen();
@@ -4036,6 +4165,8 @@
 
         function closeFullscreen() {
             stopFsAutoPilot();
+            clearTimeout(fsTransitionTimer);
+            clearFsTransitionClasses();
             fsPresenterLock = null;
             resetFsZoom();
             fsViewer.classList.remove('active');
@@ -4047,6 +4178,8 @@
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement && fsViewer.classList.contains('active')) {
                 stopFsAutoPilot();
+                clearTimeout(fsTransitionTimer);
+                clearFsTransitionClasses();
                 fsPresenterLock = null;
                 resetFsZoom();
                 fsViewer.classList.remove('active');
@@ -4094,7 +4227,7 @@
                 currentPhotoIndex = 0;
             }
 
-            updateFullscreenContent(true);
+            updateFullscreenContent(true, 1, false);
             fsOverlay.classList.add('faded');
         }
 
@@ -4124,10 +4257,11 @@
             const work = visible[currentFsVisibleIndex];
             if (!work || !work.imageKeys.length) return;
             const safeIdx = Math.max(0, Math.min(photoIdx, work.imageKeys.length - 1));
+            const dir = safeIdx >= currentPhotoIndex ? 1 : -1;
             currentPhotoIndex = safeIdx;
             cardActivePhoto[work.id] = safeIdx;
             renderGallery();
-            updateFullscreenContent();
+            updateFullscreenContent(false, dir, false);
         }
 
         function renderFullscreenThumbnails(work) {
@@ -4155,7 +4289,7 @@
             }
         }
 
-        function updateFullscreenContent(keepHidden = false) {
+        function updateFullscreenContent(keepHidden = false, direction = 1, instant = false) {
             const visible = getFullscreenWorks();
             const work = visible[currentFsVisibleIndex];
             if (!work) return;
@@ -4166,9 +4300,18 @@
                 ? Math.max(0, Math.min(currentPhotoIndex, totalPhotos - 1))
                 : 0;
 
-            fsImage.src = totalPhotos > 0
+            const nextSrc = totalPhotos > 0
                 ? getWorkImageSrc(work, currentPhotoIndex)
                 : FALLBACK_IMAGE_SRC;
+
+            if (instant) {
+                clearTimeout(fsTransitionTimer);
+                clearFsTransitionClasses();
+                fsImage.src = nextSrc;
+            } else {
+                animateFsImageSwap(nextSrc, direction);
+            }
+
             document.getElementById('fsTitle').textContent = work.name;
             document.getElementById('fsEvents').textContent = work.events;
             document.getElementById('fsBadgePresenter').textContent = work.presenter;
@@ -4200,7 +4343,7 @@
 
             if (totalPhotos > 0 && nextPhoto >= 0 && nextPhoto < totalPhotos) {
                 currentPhotoIndex = nextPhoto;
-                updateFullscreenContent();
+                updateFullscreenContent(false, step, false);
                 return;
             }
 
@@ -4209,7 +4352,7 @@
                 if (nextWorkIdx < visible.length) {
                     currentFsVisibleIndex = nextWorkIdx;
                     currentPhotoIndex = 0;
-                    updateFullscreenContent();
+                    updateFullscreenContent(false, 1, false);
                 } else {
                     closeFullscreen();
                 }
@@ -4220,7 +4363,7 @@
             if (prevWorkIdx >= 0) {
                 currentFsVisibleIndex = prevWorkIdx;
                 currentPhotoIndex = Math.max(0, visible[currentFsVisibleIndex].imageKeys.length - 1);
-                updateFullscreenContent();
+                updateFullscreenContent(false, -1, false);
             }
         }
 
